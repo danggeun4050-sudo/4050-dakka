@@ -462,6 +462,9 @@
       z-index: 9999 !important;
       pointer-events: auto !important;
     }
+    #writeModal { isolation: isolate !important; }
+    #writeModal form#confessionForm { position: relative !important; z-index: 1 !important; }
+    #writeModal .grid.grid-cols-2 > div { position: relative !important; min-width: 0 !important; }
     #writeModal > div, #commentModal > div, #responseModal > div {
       pointer-events: auto !important;
       max-height: calc(100dvh - 24px);
@@ -495,8 +498,7 @@
       pointer-events: auto !important;
       -webkit-appearance: none !important;
       appearance: none !important;
-      touch-action: pan-y !important;
-      -webkit-user-modify: read-write-plaintext-only !important;
+      touch-action: manipulation !important;
       font-size: 16px !important;
     }
     #writeModal label[for="fromNickname"] {
@@ -538,7 +540,6 @@
       touch-action: auto !important;
       user-select: text !important;
       -webkit-user-select: text !important;
-      -webkit-user-modify: read-write-plaintext-only !important;
       appearance: none !important;
       -webkit-appearance: none !important;
       transform: none !important;
@@ -622,7 +623,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
             <label for="fromNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="fromNickname" name="fromNickname" required tabindex="0" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="next" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="nickname-native-input w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <input type="text" id="fromNickname" name="fromNickname" required tabindex="0" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" inputmode="text" enterkeyhint="next" autocapitalize="off" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="nickname-native-input w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div class="min-w-0">
             <label for="toNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
@@ -1217,22 +1218,10 @@
     }
 
 
-    // 일부 모바일 인앱 브라우저에서 첫 번째 입력칸 터치가 무시되는 현상 보완
-    document.addEventListener('DOMContentLoaded', () => {
-      ['fromNickname', 'toNickname'].forEach(id => {
-        const field = document.getElementById(id);
-        if (!field) return;
-        field.addEventListener('touchstart', function () {
-          this.disabled = false;
-          this.readOnly = false;
-          this.focus({ preventScroll: true });
-        }, { passive: true });
-        field.addEventListener('pointerdown', function () {
-          this.disabled = false;
-          this.readOnly = false;
-        }, { passive: true });
-      });
-    });
+    // 모바일 인앱 브라우저에서는 touchstart에서 강제로 focus()를 호출하면
+    // 네이티브 키보드 호출이 취소되거나 첫 번째 입력칸의 터치가 무시될 수 있어
+    // 터치/포인터 이벤트를 가로채지 않고 브라우저 기본 입력 동작을 사용합니다.
+    // 입력칸은 HTML 기본 상태(readOnly=false, disabled=false)를 그대로 유지합니다.
 
     updateAdminUI();
   </script>
