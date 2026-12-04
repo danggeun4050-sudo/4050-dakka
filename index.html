@@ -460,7 +460,7 @@
 
   <div class="max-w-4xl mx-auto px-4 pb-8">
     <section class="flex flex-wrap justify-center items-center gap-2 text-[11px] text-slate-400/80">
-      <button id="adminStatus" type="button" onclick="toggleAdminLogin()"
+      <button id="adminStatus" type="button" onclick="(function(){const i=document.getElementById(&quot;adminPassword&quot;),b=document.getElementById(&quot;adminLoginBtn&quot;);const open=i.classList.contains(&quot;hidden&quot;);i.classList.toggle(&quot;hidden&quot;,!open);b.classList.toggle(&quot;hidden&quot;,!open);if(open)i.focus();else i.value=&quot;&quot;;})()"
         class="px-1 py-1 text-slate-400/70 hover:text-slate-600 cursor-pointer bg-transparent border-0 shadow-none">관리자 모드</button>
       <input id="adminPassword" type="password" placeholder="비밀번호 입력"
         class="hidden w-32 px-3 py-1.5 rounded-full border border-slate-200 bg-white/90 text-xs text-slate-600 focus:outline-none focus:border-pink-300" />
@@ -477,7 +477,7 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-pink-100 relative">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">마음 전달하기</h2>
-        <button onclick="closeWriteModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400">✕</button>
+        <button onclick="document.getElementById(&quot;writeModal&quot;).classList.add(&quot;hidden&quot;); document.getElementById(&quot;writeModal&quot;).classList.remove(&quot;flex&quot;);" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400">✕</button>
       </div>
 
       <form id="confessionForm" onsubmit="handleCreatePost(event)" class="space-y-4">
@@ -506,10 +506,10 @@
             <label class="block text-xs font-bold text-slate-600">전하고 싶은 이야기 <span class="text-rose-500">*</span></label>
             <input type="password" id="postPassword" required minlength="4" maxlength="20" placeholder="비밀번호" aria-label="비밀번호" class="w-20 sm:w-24 px-2 py-1 rounded-lg border border-slate-200 text-xs text-center focus:outline-none focus:border-pink-400" />
           </div>
-          <textarea id="messageContent" required rows="4" maxlength="300" placeholder="진심을 담아 따뜻하게 적어보세요. (최대 300자)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-letter leading-relaxed focus:outline-none focus:border-pink-400 resize-none"></textarea>
+          <textarea id="messageContent" required rows="3" maxlength="300" placeholder="진심을 담아 따뜻하게 적어보세요. (최대 300자)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-letter leading-relaxed focus:outline-none focus:border-pink-400 resize-none" style="height:88px; min-height:88px;"></textarea>
         </div>
         <div class="pt-2 flex gap-2">
-          <button type="button" onclick="closeWriteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">취소</button>
+          <button type="button" onclick="document.getElementById(&quot;writeModal&quot;).classList.add(&quot;hidden&quot;); document.getElementById(&quot;writeModal&quot;).classList.remove(&quot;flex&quot;);" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">취소</button>
           <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-md shadow-pink-200 transition">마음 전달하기</button>
         </div>
       </form>
@@ -649,9 +649,22 @@
       const input = document.getElementById('adminPassword');
       const password = input.value;
       if (!password) { showToast('관리자 비밀번호를 입력해 주세요.'); return; }
-      const { data, error } = await supabase.rpc('admin_login', { p_password: password });
-      if (error || data !== true) {
-        showToast('관리자 비밀번호가 일치하지 않습니다.');
+      let result;
+      try {
+        result = await supabase.rpc('admin_login', { p_password: password });
+      } catch (err) {
+        console.error('관리자 로그인 예외:', err);
+        showToast('관리자 로그인 연결 오류: ' + (err.message || err));
+        return;
+      }
+      const { data, error } = result;
+      if (error) {
+        console.error('관리자 로그인 RPC 오류:', error);
+        showToast('관리자 로그인 오류: ' + (error.message || 'Supabase 관리자 SQL 설정을 확인해 주세요.'));
+        return;
+      }
+      if (data !== true) {
+        showToast('관리자 비밀번호가 일치하지 않습니다. SQL에 등록한 비밀번호를 확인해 주세요.');
         input.value = '';
         return;
       }
