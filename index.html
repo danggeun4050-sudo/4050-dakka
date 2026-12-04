@@ -11,7 +11,6 @@
   <style>
     body {
       font-family: 'Noto Sans KR', sans-serif;
-      background: linear-gradient(135deg, #fff5f7 0%, #fdf2f8 45%, #f5f3ff 100%);
       min-height: 100vh;
     }
     .font-letter { font-family: 'Gowun Dodum', sans-serif; }
@@ -19,31 +18,24 @@
       box-shadow: 0 10px 25px -5px rgba(244, 114, 182, 0.12), 0 8px 10px -6px rgba(244, 114, 182, 0.08);
     }
   
-    /* 세련된 우체통 테마 */
+    /* ==========================================
+       배경 이미지 설정 (여기 파일명만 바꾸면 수시 변경 가능)
+       ========================================== */
     :root {
       color-scheme: light;
     }
     body {
-      background-color: #fff9fa;
-      background-image: linear-gradient(rgba(255, 246, 246, .10), rgba(255, 246, 246, .10)), url("./background.jpg");
+      background-color: #fce9e8;
+      /* 💡 배경 이미지를 바꾸려면 같은 폴더에 이미지(webp 또는 jpg)를 넣고 아래 파일명을 변경하세요 */
+      background-image: linear-gradient(rgba(255, 255, 255, .20), rgba(255, 255, 255, .20)), url("./background.webp");
       background-position: center top;
       background-repeat: no-repeat;
       background-size: cover;
       background-attachment: fixed;
-      color: #45404b;
+      color: #684e52;
       letter-spacing: -0.025em;
     }
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: -1;
-      opacity: .08;
-      background-image: radial-gradient(#d9a9bb 0.5px, transparent 0.5px);
-      background-size: 26px 26px;
-      mask-image: linear-gradient(to bottom, black, transparent 75%);
-    }
+
     header {
       background: transparent !important;
       backdrop-filter: none !important;
@@ -57,11 +49,6 @@
     header h1 {
       letter-spacing: -.045em !important;
     }
-    header .w-10 {
-      border-radius: 15px !important;
-      background: linear-gradient(145deg, #d979a0, #ad83bd) !important;
-      box-shadow: 0 7px 18px rgba(190, 116, 157, .22) !important;
-    }
     button, select, input, textarea {
       font-family: inherit;
     }
@@ -72,8 +59,8 @@
       transform: translateY(1px);
     }
     header button {
-      background: linear-gradient(110deg, #c66f98, #a77eb8) !important;
-      box-shadow: 0 7px 18px rgba(177, 111, 153, .2) !important;
+      background: linear-gradient(110deg, #d58e98, #bd7883) !important;
+      box-shadow: 0 7px 18px rgba(169, 103, 111, .2) !important;
       border-radius: 13px !important;
       padding: 11px 17px !important;
     }
@@ -90,8 +77,8 @@
       border-radius: 23px !important;
       padding: 21px !important;
       border-width: 1px !important;
-      border-color: rgba(224, 199, 213, .8) !important;
-      background: rgba(255, 255, 255, .84) !important;
+      border-color: rgba(202, 157, 151, .42) !important;
+      background: rgba(255, 250, 247, .88) !important;
       box-shadow: 0 12px 30px rgba(92, 67, 85, .065), 0 2px 7px rgba(92, 67, 85, .035) !important;
       backdrop-filter: blur(10px);
     }
@@ -114,218 +101,42 @@
       color: #514653 !important;
       line-height: 1.85 !important;
     }
-    #postList article .rounded-full {
-      letter-spacing: -.02em;
-    }
-    #postList article input,
-    #postList article button[type="submit"] {
-      border-radius: 11px !important;
-    }
     #postList article input {
       background: #fff !important;
-      border-color: #e9e1e7 !important;
+      border-color: rgba(202, 157, 151, .48) !important;
       min-height: 38px;
     }
     #postList article input:focus,
     #writeModal input:focus,
     #writeModal textarea:focus,
     #responseModal input:focus {
-      border-color: #c58ba9 !important;
-      box-shadow: 0 0 0 3px rgba(197, 139, 169, .12);
-    }
-    #postList article button[type="submit"] {
-      background: #66536a !important;
-      padding-left: 15px !important;
-      padding-right: 15px !important;
-    }
-    #statusFilter, #sortSelect {
-      border-radius: 12px !important;
-      border-color: #eadfe7 !important;
-      background-color: rgba(255,255,255,.88) !important;
-      min-height: 40px;
-    }
-    main > section:first-child {
-      border-radius: 17px !important;
-      border-color: rgba(231, 211, 224, .9) !important;
-      box-shadow: 0 8px 24px rgba(92, 67, 85, .045) !important;
-      padding: 12px 14px !important;
+      border-color: #cf8d91 !important;
+      box-shadow: 0 0 0 3px rgba(207, 141, 145, .14);
     }
     #writeModal, #responseModal {
-      background: rgba(47, 37, 49, .42) !important;
+      background: rgba(91, 57, 62, .55) !important;
       backdrop-filter: blur(7px);
     }
     #writeModal > div, #responseModal > div {
       border: 1px solid rgba(238, 218, 230, .95) !important;
       border-radius: 25px !important;
       box-shadow: 0 24px 70px rgba(49, 31, 48, .2) !important;
+      background-color: rgba(255, 250, 246, .95) !important;
     }
     #writeModal input, #writeModal textarea, #responseModal input {
       border-radius: 12px !important;
-      border-color: #e9e1e7 !important;
-    }
-    #writeModal button[type="submit"] {
-      background: linear-gradient(110deg, #c66f98, #a77eb8) !important;
-    }
-    #responseModal button[type="submit"] {
-      background: #66536a !important;
+      border-color: rgba(202, 157, 151, .48) !important;
     }
     #emptyState {
       border-radius: 24px !important;
-      border-color: #eadde7 !important;
+      border-color: rgba(202, 157, 151, .42) !important;
       box-shadow: 0 10px 30px rgba(92, 67, 85, .045);
-    }
-    #toast {
-      background: rgba(65, 52, 69, .94) !important;
-      border: 1px solid rgba(255,255,255,.16);
-      box-shadow: 0 10px 30px rgba(40, 29, 43, .2);
-    }
-    @media (max-width: 640px) {
-      header > div {
-        padding-top: 13px !important;
-        padding-bottom: 13px !important;
-      }
-      header p {
-        max-width: 225px;
-        line-height: 1.5;
-      }
-      main {
-        padding-top: 20px !important;
-      }
-      #postList {
-        gap: 15px !important;
-      }
-      #postList article {
-        padding: 18px !important;
-        border-radius: 20px !important;
-      }
-      main > section:first-child {
-        padding: 10px !important;
-      }
-      #statusFilter, #sortSelect {
-        font-size: 12px !important;
-        padding-left: 10px !important;
-        padding-right: 10px !important;
-      }
-    }
-
-    /* 전체 색상 통일: 로즈핑크 · 피치 · 아이보리 · 샴페인골드 */
-    :root {
-      --rose-deep: #985967;
-      --rose-main: #c77f89;
-      --rose-soft: #e9b9b8;
-      --peach: #f3d0c2;
-      --ivory: #fff8f2;
-      --gold: #c49a60;
-      --ink: #684e52;
-      --muted: #9a7d7e;
-    }
-
-    body {
-      color: var(--ink) !important;
-      background-color: #f8e5e3 !important;
-    }
-
-    header, header * { color: var(--rose-deep); }
-    header h1 { color: #985967 !important; }
-    header p { color: #9a7378 !important; }
-    header button {
-      color: #fff !important;
-      background: linear-gradient(115deg, #d58e98, #bd7883) !important;
-      border: 1px solid rgba(255,255,255,.55) !important;
-      box-shadow: 0 6px 16px rgba(169, 103, 111, .20) !important;
-    }
-
-    main, main * { --tw-text-opacity: 1; }
-    .text-slate-800, .text-slate-700 { color: #684e52 !important; }
-    .text-slate-600, .text-slate-500 { color: #927477 !important; }
-    .text-slate-400, .text-slate-300 { color: #b79b9b !important; }
-    .text-pink-600, .text-rose-600, .text-rose-500,
-    .text-pink-500, .hover\:text-rose-600:hover { color: #b86f7b !important; }
-    .text-amber-700, .hover\:text-amber-700:hover { color: #a27b43 !important; }
-    .text-white { color: #fff !important; }
-
-    .bg-white, .bg-white\/90, .bg-white\/85,
-    .bg-white\/75, .bg-white\/70 {
       background-color: rgba(255, 250, 246, .91) !important;
     }
-    .bg-rose-100, .bg-pink-50, .peer-checked\:bg-rose-50 {
-      background-color: #f9e6e5 !important;
-    }
-    .bg-orange-100, .bg-purple-100, .bg-amber-100,
-    .peer-checked\:bg-amber-50 {
-      background-color: #f7eadb !important;
-    }
-    .bg-slate-100, .peer-checked\:bg-slate-100 {
-      background-color: #f3e9e6 !important;
-    }
-
-    .border-slate-100, .border-slate-200, .border-slate-200\/80,
-    .border-slate-200\/60, .border-slate-300, .border-pink-100,
-    .border-pink-200, .border-rose-200 {
-      border-color: rgba(202, 157, 151, .42) !important;
-    }
-    .border-rose-300\/80, .border-rose-500,
-    .peer-checked\:border-rose-500 {
-      border-color: #cf8d91 !important;
-    }
-    .border-amber-200, .border-amber-300\/80,
-    .peer-checked\:border-amber-500 {
-      border-color: rgba(196, 154, 96, .55) !important;
-    }
-    .peer-checked\:border-slate-500 { border-color: #bd9290 !important; }
-
-    button.bg-pink-500, button.bg-rose-400,
-    button.bg-slate-700, button.bg-slate-800,
-    button[class*="from-pink-500"] {
-      color: #fff !important;
-      background: linear-gradient(115deg, #d58e98, #bd7883) !important;
-      border-color: transparent !important;
-      box-shadow: 0 5px 14px rgba(169, 103, 111, .16) !important;
-    }
-    button.bg-pink-500:hover, button.bg-slate-700:hover,
-    button.bg-slate-800:hover, button[class*="from-pink-500"]:hover {
-      background: linear-gradient(115deg, #c77f89, #a96673) !important;
-    }
-
-    input, textarea, select {
-      color: #684e52 !important;
-      background-color: rgba(255, 252, 249, .96) !important;
-      border-color: rgba(202, 157, 151, .48) !important;
-    }
-    input::placeholder, textarea::placeholder { color: #b99b9b !important; }
-    input:focus, textarea:focus, select:focus {
-      border-color: #cf8d91 !important;
-      outline-color: #e9b9b8 !important;
-      box-shadow: 0 0 0 3px rgba(207, 141, 145, .14) !important;
-    }
-
-    #postList article {
-      border-color: rgba(202, 157, 151, .28) !important;
-      background-color: rgba(255, 250, 247, .28) !important;
-      box-shadow: 0 8px 22px rgba(145, 91, 94, .045) !important;
-      backdrop-filter: blur(2px);
-      -webkit-backdrop-filter: blur(2px);
-    }
-    .card-shadow {
-      box-shadow: 0 10px 26px rgba(145, 91, 94, .06) !important;
-    }
-    .bg-slate-900\/40, .bg-slate-800\/90 {
-      background-color: rgba(91, 57, 62, .55) !important;
-    }
-    .bg-rose-500\/10 { background-color: rgba(199, 127, 137, .12) !important; }
-    .bg-slate-500\/10 { background-color: rgba(160, 124, 123, .10) !important; }
-    .bg-amber-500\/10 { background-color: rgba(196, 154, 96, .12) !important; }
-
-    .ring-rose-200 { --tw-ring-color: rgba(207, 141, 145, .35) !important; }
-    .shadow-pink-200 { --tw-shadow-color: rgba(199, 127, 137, .18) !important; }
-    a, .link { color: #a96875; }
-
-    header button,
-    header button span {
-      color: #ffffff !important;
-      -webkit-text-fill-color: #ffffff !important;
-      opacity: 1 !important;
-      visibility: visible !important;
+    #toast {
+      background: rgba(91, 57, 62, .9) !important;
+      border: 1px solid rgba(255,255,255,.16);
+      box-shadow: 0 10px 30px rgba(40, 29, 43, .2);
     }
 
     header h1 {
@@ -347,6 +158,12 @@
       font-weight: 700 !important;
       text-shadow: 0 1px 0 rgba(255,255,255,.96), 0 1px 4px rgba(255,255,255,.55) !important;
     }
+    
+    input, textarea, select {
+      color: #684e52 !important;
+      background-color: rgba(255, 252, 249, .96) !important;
+    }
+    input::placeholder, textarea::placeholder { color: #b99b9b !important; }
   </style>
 
   <!-- Supabase JS SDK -->
@@ -357,8 +174,48 @@
   <header class="sticky top-0 z-30 bg-transparent border-b-0">
     <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col items-center justify-center gap-3 text-center">
       <div class="flex flex-col items-center justify-center gap-1.5 w-full">
-        <p class="text-sm sm:text-base font-normal tracking-wider text-slate-600">4050 김포/인천 싱글모임</p>
-        <h1 class="text-3xl sm:text-4xl font-normal text-slate-800 tracking-wide leading-tight">DaKKa 고백게시판</h1>
-        <p class="text-sm sm:text-base font-normal tracking-wide text-slate-700 mt-2">속앓이 이제 그만! 마음을 전하고 답장을 받아 보세요~♡</p>
+        <p class="text-sm sm:text-base font-normal tracking-wider">4050 김포/인천 싱글모임</p>
+        <h1 class="text-3xl sm:text-4xl font-normal tracking-wide leading-tight">DaKKa 고백게시판</h1>
+        <p class="text-sm sm:text-base font-normal tracking-wide mt-2">속앓이 이제 그만! 마음을 전하고 답장을 받아 보세요~♡</p>
       </div>
-      <button onclick="openWriteModal()" class="w-40 max-w-full justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-500 to-rose-
+      <button onclick="openWriteModal()" class="w-40 max-w-full justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-500 to-rose-500 shadow-md shadow-pink-200 transition flex items-center gap-1.5">
+        <span class="text-base">♥</span><span>마음 전달하기</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 py-6">
+    <section id="postList" class="grid grid-cols-1 md:grid-cols-2 gap-5"></section>
+
+    <div id="emptyState" class="hidden text-center py-16 rounded-3xl border border-pink-100">
+      <div class="w-10 h-10 mx-auto mb-3 rounded-full border border-rose-200 flex items-center justify-center text-rose-400 text-lg font-light">＋</div>
+      <p class="text-slate-600 font-medium">아직 도착한 마음 편지가 없어요.</p>
+      <p class="text-xs text-slate-400 mt-1">상단의 '마음 전달하기' 버튼을 눌러 첫 번째 고백을 남겨보세요!</p>
+    </div>
+  </main>
+
+  <!-- 고백 작성 모달 -->
+  <div id="writeModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-pink-100 relative">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">마음 전달하기</h2>
+        <button onclick="closeWriteModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400">✕</button>
+      </div>
+
+      <form id="confessionForm" onsubmit="handleCreatePost(event)" class="space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
+            <input type="text" id="fromNickname" required maxlength="5" placeholder="닉네임 (한글 1~2자)" class="w-full max-w-full px-3 py-1 rounded-xl border text-sm text-center focus:outline-none focus:border-pink-400" />
+          </div>
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
+            <input type="text" id="toNickname" required maxlength="5" placeholder="닉네임 (한글 1~2자)" class="w-full max-w-full px-3 py-1 rounded-xl border text-sm text-center focus:outline-none focus:border-pink-400" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">편지지 테마 색상</label>
+          <div class="flex items-center gap-2.5" id="themeSelector">
+            <button type="button" data-theme="pink" onclick="selectTheme('pink')" class="theme-btn w-8 h-8 rounded-full bg-rose-100 border-2 border-rose-500 ring-2 ring-rose-200 transition" title="로즈 핑크"></button>
+            <button type="button" data-theme="peach" onclick="selectTheme('peach')" class="theme-btn w-8 h-8 rounded-full bg-orange-100 border-2 border-transparent transition" title="피치 코랄"></button>
+            <button type="button" data-theme="lavender" onclick="selectTheme('lavender')" class="theme-btn w-8 h-8 rounded-full bg-purple-100 border-2 border-transparent transition" title="라벤더"></button>
