@@ -190,6 +190,53 @@
       -webkit-user-select: text !important;
       -webkit-appearance: none !important;
     }
+
+    @media (max-width: 640px) {
+      /* 모바일 터치 영역 및 모달 레이어 보정 */
+      #writeModal {
+        z-index: 9999 !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+        touch-action: pan-y !important;
+      }
+      #writeModal > div {
+        position: relative !important;
+        z-index: 10000 !important;
+        width: 100% !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        transform: none !important;
+        filter: none !important;
+      }
+      #writeModal #confessionForm > .grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+        gap: 12px !important;
+      }
+      #writeModal #confessionForm > .grid > div:first-child,
+      #writeModal #fromNickname {
+        position: relative !important;
+        z-index: 10002 !important;
+        pointer-events: auto !important;
+        touch-action: auto !important;
+      }
+      #writeModal #confessionForm > .grid > div:nth-child(2) {
+        z-index: 10001 !important;
+      }
+      #writeModal #fromNickname,
+      #writeModal #toNickname {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 44px !important;
+        font-size: 16px !important;
+        line-height: 1.4 !important;
+        -webkit-user-select: text !important;
+        user-select: text !important;
+        pointer-events: auto !important;
+      }
+    }
+
     #writeModal button[type="submit"] {
       background: linear-gradient(110deg, #c66f98, #a77eb8) !important;
     }
@@ -697,9 +744,24 @@
       if (firstNickname) {
         firstNickname.removeAttribute('readonly');
         firstNickname.disabled = false;
-        requestAnimationFrame(() => firstNickname.focus({ preventScroll: true }));
+        // 모바일에서는 모달을 여는 순간의 자동 포커스가 키보드/터치와 충돌할 수 있어
+        // 사용자가 입력칸을 직접 터치했을 때 포커스되도록 둡니다.
       }
     }
+
+    // 모바일 Safari/Chrome에서 첫 번째 닉네임 입력 터치가 누락되지 않도록 보정
+    document.addEventListener('DOMContentLoaded', () => {
+      const firstNickname = document.getElementById('fromNickname');
+      if (!firstNickname) return;
+      firstNickname.addEventListener('touchstart', function () {
+        this.disabled = false;
+        this.removeAttribute('readonly');
+      }, { passive: true });
+      firstNickname.addEventListener('pointerdown', function () {
+        this.disabled = false;
+        this.removeAttribute('readonly');
+      });
+    });
 
     function closeWriteModal() {
       const modal = document.getElementById('writeModal');
