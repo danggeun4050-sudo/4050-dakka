@@ -403,6 +403,45 @@
       text-shadow: 0 1px 0 rgba(255,255,255,.96), 0 1px 4px rgba(255,255,255,.55) !important;
     }
 
+
+    /* 상단 제목과 마음 전달하기 버튼은 고정하고, 아래 게시글 영역만 스크롤 */
+    html, body {
+      height: 100%;
+      min-height: 0;
+    }
+    body {
+      height: 100dvh;
+      min-height: 0 !important;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      position: relative !important;
+      top: auto !important;
+      flex: 0 0 auto;
+      z-index: 30;
+    }
+    main {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+    }
+    /* 입력창이 배경 장식에 가려지지 않도록 보장 */
+    #writeModal, #commentModal, #responseModal {
+      pointer-events: auto;
+    }
+    #writeModal input, #writeModal textarea,
+    #commentModal input, #commentModal textarea {
+      pointer-events: auto !important;
+      position: relative;
+      z-index: 1;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
   </style>
 </head>
 <body class="text-slate-700 antialiased">
@@ -428,6 +467,20 @@
       <p class="text-slate-600 font-medium">조건에 맞는 마음 편지가 없어요.</p>
       <p class="text-xs text-slate-400 mt-1">새로운 고백을 작성하거나 필터 상태를 변경해 보세요!</p>
     </div>
+
+
+  <div class="max-w-4xl mx-auto px-4 pb-8">
+    <section class="flex flex-wrap justify-center items-center gap-2 text-[11px] text-slate-400/80">
+      <button id="adminStatus" type="button" onclick="toggleAdminLogin()"
+        class="px-1 py-1 text-slate-400/70 hover:text-slate-600 cursor-pointer bg-transparent border-0 shadow-none">관리자 모드</button>
+      <input id="adminPassword" type="password" placeholder="비밀번호 입력"
+        class="hidden w-32 px-3 py-1.5 rounded-full border border-slate-200 bg-white/90 text-xs text-slate-600 focus:outline-none focus:border-pink-300" />
+      <button id="adminLoginBtn" type="button" onclick="adminLogin()"
+        class="hidden px-3 py-1.5 rounded-full bg-slate-700 text-white hover:bg-slate-800">로그인</button>
+      <button id="adminLogoutBtn" type="button" onclick="adminLogout()"
+        class="hidden px-3 py-1.5 rounded-full border border-slate-200/80 bg-white/70 hover:bg-white text-slate-500">로그아웃</button>
+    </section>
+  </div>
   </main>
 
   <!-- 고백 작성 모달 -->
@@ -442,11 +495,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
             <label class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="fromNickname" required maxlength="2" pattern="[가-힣]{1,2}" title="한글 한 글자 또는 두 글자만 입력해 주세요." oninput="sanitizeNickname(this)" placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <input type="text" id="fromNickname" required maxlength="2" pattern="[가-힣]{1,2}" autocomplete="off" inputmode="text" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div class="min-w-0">
             <label class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="toNickname" required maxlength="2" pattern="[가-힣]{1,2}" title="한글 한 글자 또는 두 글자만 입력해 주세요." oninput="sanitizeNickname(this)" placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <input type="text" id="toNickname" required maxlength="2" pattern="[가-힣]{1,2}" autocomplete="off" inputmode="text" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
         </div>
         <div>
@@ -486,8 +539,8 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">닉네임 <span class="text-rose-500">*</span></label>
-            <input type="text" id="commentNickname" required maxlength="2" pattern="[가-힣]{1,2}"
-              title="한글 한 글자 또는 두 글자만 입력해 주세요." oninput="sanitizeNickname(this)"
+            <input type="text" id="commentNickname" required maxlength="2" pattern="[가-힣]{1,2}" autocomplete="off" inputmode="text"
+              title="한글 한 글자 또는 두 글자만 입력해 주세요."
               placeholder="닉네임" class="w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div>
@@ -556,18 +609,7 @@
   </div>
 
 
-  <div class="max-w-4xl mx-auto px-4 pb-8">
-    <section class="flex flex-wrap justify-center items-center gap-2 text-[11px] text-slate-400/80">
-      <button id="adminStatus" type="button" onclick="toggleAdminLogin()"
-        class="px-1 py-1 text-slate-400/70 hover:text-slate-600 cursor-pointer bg-transparent border-0 shadow-none">관리자 모드</button>
-      <input id="adminPassword" type="password" placeholder="비밀번호 입력"
-        class="hidden w-32 px-3 py-1.5 rounded-full border border-slate-200 bg-white/90 text-xs text-slate-600 focus:outline-none focus:border-pink-300" />
-      <button id="adminLoginBtn" type="button" onclick="adminLogin()"
-        class="hidden px-3 py-1.5 rounded-full bg-slate-700 text-white hover:bg-slate-800">로그인</button>
-      <button id="adminLogoutBtn" type="button" onclick="adminLogout()"
-        class="hidden px-3 py-1.5 rounded-full border border-slate-200/80 bg-white/70 hover:bg-white text-slate-500">로그아웃</button>
-    </section>
-  </div>
+
 
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-800/90 text-white text-xs sm:text-sm shadow-lg transition">알림 메시지</div>
 
@@ -929,7 +971,7 @@
           responseBoxHTML = `
             <div class="mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-300/80 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 text-xs font-bold text-rose-600">
+                <div class="flex flex-col items-start gap-1 text-xs font-bold text-rose-600">
                   <span class="text-rose-500">[승낙]</span>
                   <span>${escapeHTML(post.to)}님이 마음을 받아주었어요!</span>
                 </div>
