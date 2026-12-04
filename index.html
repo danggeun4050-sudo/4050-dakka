@@ -151,9 +151,34 @@
       box-shadow: 0 8px 24px rgba(92, 67, 85, .045) !important;
       padding: 12px 14px !important;
     }
-    #writeModal, #responseModal {
-      background: rgba(47, 37, 49, .42) !important;
+    #writeModal, #commentModal, #responseModal {
+      background: rgba(47, 37, 49, .48) !important;
       backdrop-filter: blur(7px);
+    }
+    /* 댓글 작성 팝업의 입력 네모칸을 조금 더 진한 색으로 */
+    #commentModal > div {
+      background: #fff8fb !important;
+      border: 1px solid rgba(218, 177, 199, .95) !important;
+      border-radius: 25px !important;
+      box-shadow: 0 24px 70px rgba(49, 31, 48, .24) !important;
+    }
+    #commentModal input,
+    #commentModal textarea {
+      background: #f7eaf1 !important;
+      border: 1px solid #d9b6c8 !important;
+      color: #5f4854 !important;
+      border-radius: 12px !important;
+    }
+    #commentModal input::placeholder,
+    #commentModal textarea::placeholder {
+      color: #9b8290 !important;
+      opacity: 1 !important;
+    }
+    #commentModal input:focus,
+    #commentModal textarea:focus {
+      background: #fff !important;
+      border-color: #bd7898 !important;
+      box-shadow: 0 0 0 3px rgba(189, 120, 152, .16) !important;
     }
     #writeModal > div, #responseModal > div {
       border: 1px solid rgba(238, 218, 230, .95) !important;
