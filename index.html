@@ -457,6 +457,19 @@
       <p class="text-slate-600 font-medium">조건에 맞는 마음 편지가 없어요.</p>
       <p class="text-xs text-slate-400 mt-1">새로운 고백을 작성하거나 필터 상태를 변경해 보세요!</p>
     </div>
+
+  <div class="max-w-4xl mx-auto px-4 pb-8">
+    <section class="flex flex-wrap justify-center items-center gap-2 text-[11px] text-slate-400/80">
+      <button id="adminStatus" type="button" onclick="toggleAdminLogin()"
+        class="px-1 py-1 text-slate-400/70 hover:text-slate-600 cursor-pointer bg-transparent border-0 shadow-none">관리자 모드</button>
+      <input id="adminPassword" type="password" placeholder="비밀번호 입력"
+        class="hidden w-32 px-3 py-1.5 rounded-full border border-slate-200 bg-white/90 text-xs text-slate-600 focus:outline-none focus:border-pink-300" />
+      <button id="adminLoginBtn" type="button" onclick="adminLogin()"
+        class="hidden px-3 py-1.5 rounded-full bg-slate-700 text-white hover:bg-slate-800">로그인</button>
+      <button id="adminLogoutBtn" type="button" onclick="adminLogout()"
+        class="hidden px-3 py-1.5 rounded-full border border-slate-200/80 bg-white/70 hover:bg-white text-slate-500">로그아웃</button>
+    </section>
+  </div>
   </main>
 
   <!-- 고백 작성 모달 -->
@@ -585,18 +598,7 @@
   </div>
 
 
-  <div class="max-w-4xl mx-auto px-4 pb-8">
-    <section class="flex flex-wrap justify-center items-center gap-2 text-[11px] text-slate-400/80">
-      <button id="adminStatus" type="button" onclick="toggleAdminLogin()"
-        class="px-1 py-1 text-slate-400/70 hover:text-slate-600 cursor-pointer bg-transparent border-0 shadow-none">관리자 모드</button>
-      <input id="adminPassword" type="password" placeholder="비밀번호 입력"
-        class="hidden w-32 px-3 py-1.5 rounded-full border border-slate-200 bg-white/90 text-xs text-slate-600 focus:outline-none focus:border-pink-300" />
-      <button id="adminLoginBtn" type="button" onclick="adminLogin()"
-        class="hidden px-3 py-1.5 rounded-full bg-slate-700 text-white hover:bg-slate-800">로그인</button>
-      <button id="adminLogoutBtn" type="button" onclick="adminLogout()"
-        class="hidden px-3 py-1.5 rounded-full border border-slate-200/80 bg-white/70 hover:bg-white text-slate-500">로그아웃</button>
-    </section>
-  </div>
+
 
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-800/90 text-white text-xs sm:text-sm shadow-lg transition">알림 메시지</div>
 
