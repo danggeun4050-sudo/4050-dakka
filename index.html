@@ -965,14 +965,30 @@
       if (!selectedRadio) return;
 
       const status = selectedRadio.value;
-      const { error } = await _supabase
-        .from('posts')
-        .update({ status: status, response_note: note })
-        .eq('id', postId);
+      let responseResult;
+      try {
+        responseResult = await _supabase
+          .from('posts')
+          .update({ status: status, response_note: note })
+          .eq('id', postId);
+      } catch (err) {
+        console.error('Update response exception:', err);
+        showToast('답장 오류: ' + (err?.message || '네트워크 연결을 확인해 주세요.'));
+        return;
+      }
 
-      if (error) {
-        console.error('Update response error:', error);
-        showToast('답장 등록 중 오류가 발생했습니다.');
+      if (responseResult?.error) {
+        const err = responseResult.error;
+        console.error('Update response error:', {
+          message: err.message,
+          details: err.details,
+          hint: err.hint,
+          code: err.code
+        });
+        const reason = [err.message, err.details, err.hint, err.code]
+          .filter(Boolean)
+          .join(' / ');
+        showToast('답장 오류: ' + (reason || 'Supabase 수정 권한을 확인해 주세요.'));
         return;
       }
 
