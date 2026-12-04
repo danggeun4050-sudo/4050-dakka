@@ -731,6 +731,28 @@
     const ADMIN_PASSWORD = 'goni4050';
     let isAdmin = sessionStorage.getItem('dak_admin_logged_in') === 'true';
 
+    // 익명 게시판이므로 로그인 계정 대신 이 브라우저에서 작성한 항목을 표시합니다.
+    // 다른 기기/브라우저에서는 본인 표시가 이어지지 않습니다.
+    const OWNER_KEY = 'dak_own_items_v1';
+    function getOwnItems() {
+      try { return JSON.parse(localStorage.getItem(OWNER_KEY) || '{"posts":[],"comments":[],"responses":[]}'); }
+      catch (_) { return { posts: [], comments: [], responses: [] }; }
+    }
+    function markOwnItem(type, id) {
+      const own = getOwnItems();
+      if (!Array.isArray(own[type])) own[type] = [];
+      if (!own[type].includes(id)) own[type].push(id);
+      localStorage.setItem(OWNER_KEY, JSON.stringify(own));
+    }
+    function isOwnItem(type, id) {
+      return getOwnItems()[type]?.includes(id) || false;
+    }
+    function unmarkOwnItem(type, id) {
+      const own = getOwnItems();
+      own[type] = (own[type] || []).filter(itemId => itemId !== id);
+      localStorage.setItem(OWNER_KEY, JSON.stringify(own));
+    }
+
     async function updateAdminUI() {
       const status = document.getElementById('adminStatus');
       const passwordInput = document.getElementById('adminPassword');
@@ -927,6 +949,7 @@
         return;
       }
 
+      markOwnItem('posts', newPost.id);
       document.getElementById('confessionForm').reset();
       selectTheme('pink');
       closeWriteModal();
@@ -992,6 +1015,7 @@
         return;
       }
 
+      markOwnItem('responses', postId);
       closeResponseModal();
       await renderPosts();
 
@@ -1064,6 +1088,8 @@
         return;
       }
 
+      const addedComment = updatedComments[updatedComments.length - 1];
+      markOwnItem('comments', addedComment.id);
       document.getElementById('commentForm').reset();
       closeCommentModal();
       await renderPosts();
@@ -1086,10 +1112,21 @@
         .eq('id', postId);
 
       if (error) {
-        showToast('삭제 중 오류가 발생했습니다.');
+        console.error('Post delete error:', {
+          message: error.message,
+          details: error.details,
+          hint: error.hint,
+          code: error.code
+        });
+        const reason = [error.message, error.details, error.hint, error.code]
+          .filter(Boolean).join(' / ');
+        showToast('게시글 삭제 오류: ' + (reason || '삭제 권한을 확인해 주세요.'));
         return;
       }
 
+      unmarkOwnItem('posts', postId);
+      unmarkOwnItem('responses', postId);
+      (post.comments || []).forEach(comment => unmarkOwnItem('comments', comment.id));
       await renderPosts();
       showToast('게시글이 삭제되었습니다.');
     }
@@ -1117,8 +1154,30 @@
         return;
       }
 
+      unmarkOwnItem('comments', commentId);
       await renderPosts();
       showToast('댓글이 삭제되었습니다.');
+    }
+
+    async function deleteResponse(postId) {
+      const post = postsCache.find(p => p.id === postId);
+      if (!post || (!isAdmin && !isOwnItem('responses', postId))) return;
+      if (!confirm('이 답장을 삭제할까요?')) return;
+
+      const { error } = await _supabase
+        .from('posts')
+        .update({ status: 'pending', response_note: '' })
+        .eq('id', postId);
+
+      if (error) {
+        console.error('Response delete error:', error);
+        showToast('답장 삭제 중 오류가 발생했습니다: ' + (error.message || '권한을 확인해 주세요.'));
+        return;
+      }
+
+      unmarkOwnItem('responses', postId);
+      await renderPosts();
+      showToast('답장이 삭제되었습니다.');
     }
 
     async function renderPosts() {
@@ -1151,7 +1210,10 @@
                 </div>
                 ${post.responseNote ? `<p class="text-xs text-slate-700 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
               </div>
-              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 hover:text-rose-600 border border-rose-200 transition">수정</button>
+              <div class="flex shrink-0 gap-1">
+                <button onclick="openResponseModal('${post.id}')" class="px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 border border-rose-200 transition">수정</button>
+                ${(isAdmin || isOwnItem('responses', post.id)) ? `<button type="button" onclick="deleteResponse('${post.id}')" class="px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 border border-rose-200 transition">삭제</button>` : ''}
+              </div>
             </div>`;
         } else if (status === 'declined') {
           responseBoxHTML = `
@@ -1163,7 +1225,10 @@
                 </div>
                 ${post.responseNote ? `<p class="text-xs text-slate-600 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
               </div>
-              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 hover:text-slate-800 border border-slate-200 transition">수정</button>
+              <div class="flex shrink-0 gap-1">
+                <button onclick="openResponseModal('${post.id}')" class="px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 border border-slate-200 transition">수정</button>
+                ${(isAdmin || isOwnItem('responses', post.id)) ? `<button type="button" onclick="deleteResponse('${post.id}')" class="px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 border border-slate-200 transition">삭제</button>` : ''}
+              </div>
             </div>`;
         } else if (status === 'hold') {
           responseBoxHTML = `
@@ -1175,7 +1240,10 @@
                 </div>
                 ${post.responseNote ? `<p class="text-xs text-slate-700 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
               </div>
-              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 hover:text-amber-700 border border-amber-200 transition">수정</button>
+              <div class="flex shrink-0 gap-1">
+                <button onclick="openResponseModal('${post.id}')" class="px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 border border-amber-200 transition">수정</button>
+                ${(isAdmin || isOwnItem('responses', post.id)) ? `<button type="button" onclick="deleteResponse('${post.id}')" class="px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 border border-amber-200 transition">삭제</button>` : ''}
+              </div>
             </div>`;
         } else {
           responseBoxHTML = `
@@ -1189,7 +1257,7 @@
           <div class="bg-white/85 rounded-xl px-3 py-2 text-xs border border-slate-100">
             <div class="flex items-center justify-between mb-0.5">
               <span class="font-bold text-pink-600">${escapeHTML(c.nickname)}</span>
-              ${isAdmin ? `<button type="button" onclick="deleteComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-rose-600">댓글삭제</button>` : ''}
+              ${(isAdmin || isOwnItem('comments', c.id)) ? `<button type="button" onclick="deleteComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 underline underline-offset-2">삭제</button>` : ''}
             </div>
             <p class="text-slate-600 break-words">${escapeHTML(c.text)}</p>
           </div>`).join('');
@@ -1207,7 +1275,7 @@
                     <span>To.</span><span>${escapeHTML(post.to)}</span>
                   </span>
                 </div>
-                ${isAdmin ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs text-slate-400 hover:text-rose-600">게시물삭제</button>` : ''}
+                ${(isAdmin || isOwnItem('posts', post.id)) ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs text-slate-400 hover:text-rose-600 underline underline-offset-2">삭제</button>` : ''}
               </div>
 
               <p class="font-letter text-slate-800 text-base leading-relaxed whitespace-pre-line break-words my-3 min-h-[68px]">${escapeHTML(post.content)}</p>
