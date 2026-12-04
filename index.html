@@ -237,6 +237,66 @@
       }
     }
 
+
+    /* 답장하기의 세 가지 선택지를 PC·모바일 모두 카드 전체에서 선택 가능하게 */
+    #responseModal .grid > label {
+      display: block !important;
+      position: relative !important;
+      min-width: 0 !important;
+      cursor: pointer !important;
+      pointer-events: auto !important;
+      -webkit-tap-highlight-color: rgba(190, 105, 145, .18);
+      touch-action: manipulation !important;
+    }
+    #responseModal .response-choice-radio {
+      appearance: none !important;
+      -webkit-appearance: none !important;
+      position: absolute !important;
+      inset: 0 !important;
+      display: block !important;
+      width: 100% !important;
+      height: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 0 !important;
+      z-index: 5 !important;
+      cursor: pointer !important;
+      pointer-events: auto !important;
+    }
+    #responseModal .grid > label > div {
+      position: relative !important;
+      z-index: 1 !important;
+      pointer-events: none !important;
+      min-height: 66px;
+    }
+    #responseModal .response-choice-radio:checked + div {
+      border-color: #d66b91 !important;
+      background-color: #fff1f5 !important;
+      box-shadow: 0 0 0 2px rgba(214, 107, 145, .13) !important;
+    }
+    #responseModal .response-choice-radio:focus-visible + div {
+      outline: 2px solid #b879a0 !important;
+      outline-offset: 3px !important;
+    }
+    @media (max-width: 640px) {
+      #responseModal {
+        z-index: 10010 !important;
+        pointer-events: auto !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+      }
+      #responseModal > div {
+        position: relative !important;
+        z-index: 10011 !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+      }
+      #responseModal .grid > label {
+        min-height: 66px !important;
+      }
+    }
+
     #writeModal button[type="submit"] {
       background: linear-gradient(110deg, #c66f98, #a77eb8) !important;
     }
@@ -578,19 +638,19 @@
         <input type="hidden" id="respPostId" />
         <div class="grid grid-cols-3 gap-2">
           <label class="cursor-pointer">
-            <input type="radio" name="respDecision" value="accepted" class="peer sr-only" required />
+            <input type="radio" name="respDecision" value="accepted" class="peer response-choice-radio" required />
             <div class="p-3 rounded-2xl border-2 border-slate-200 text-center peer-checked:border-rose-500 peer-checked:bg-rose-50 transition">
               <div class="w-2 h-2 rounded-full bg-rose-400 mx-auto mb-2"></div><div class="text-xs font-bold text-rose-600">마음 승낙</div>
             </div>
           </label>
           <label class="cursor-pointer">
-            <input type="radio" name="respDecision" value="declined" class="peer sr-only" required />
+            <input type="radio" name="respDecision" value="declined" class="peer response-choice-radio" required />
             <div class="p-3 rounded-2xl border-2 border-slate-200 text-center peer-checked:border-slate-500 peer-checked:bg-slate-100 transition">
               <div class="w-2 h-2 rounded-full bg-slate-400 mx-auto mb-2"></div><div class="text-xs font-bold text-slate-600">정중히 거절</div>
             </div>
           </label>
           <label class="cursor-pointer">
-            <input type="radio" name="respDecision" value="hold" class="peer sr-only" required />
+            <input type="radio" name="respDecision" value="hold" class="peer response-choice-radio" required />
             <div class="p-3 rounded-2xl border-2 border-slate-200 text-center peer-checked:border-amber-500 peer-checked:bg-amber-50 transition">
               <div class="w-2 h-2 rounded-full bg-amber-400 mx-auto mb-2"></div><div class="text-xs font-bold text-amber-700">답변 보류</div>
             </div>
