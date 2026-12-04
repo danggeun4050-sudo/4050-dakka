@@ -724,30 +724,42 @@
     }
 
     async function loadPosts() {
-      const { data, error } = await supabase
-        .from('confessions')
-        .select('id, from_nickname, to_nickname, content, theme, status, response_note, created_at, confession_comments(id, nickname, content, created_at)')
-        .order('created_at', { ascending: false });
-      if (error) {
-        console.error(error);
-        showToast('게시글을 불러오지 못했습니다. Supabase SQL 설정을 확인해 주세요.');
+      try {
+        const { data, error } = await supabase
+          .from('confessions')
+          .select('id, from_nickname, to_nickname, content, theme, status, response_note, created_at, confession_comments(id, nickname, content, created_at)')
+          .order('created_at', { ascending: false });
+        if (error) {
+          console.error('게시글 조회 오류:', error);
+          showToast('게시글 조회 오류: ' + (error.message || 'Supabase 설정을 확인해 주세요.'));
+          return null;
+        }
+        postsCache = (data || []).map(p => ({
+          id: p.id, from: p.from_nickname, to: p.to_nickname, content: p.content,
+          theme: p.theme || 'pink', status: p.status || 'pending',
+          responseNote: p.response_note || '', createdAt: new Date(p.created_at).getTime(),
+          comments: (p.confession_comments || []).map(c => ({
+            id: c.id, nickname: c.nickname, text: c.content, createdAt: new Date(c.created_at).getTime()
+          }))
+        }));
         return postsCache;
+      } catch (err) {
+        console.error('게시글 조회 예외:', err);
+        showToast('게시글 조회 중 오류가 발생했습니다: ' + (err.message || err));
+        return null;
       }
-      postsCache = (data || []).map(p => ({
-        id: p.id, from: p.from_nickname, to: p.to_nickname, content: p.content,
-        theme: p.theme || 'pink', status: p.status || 'pending',
-        responseNote: p.response_note || '', createdAt: new Date(p.created_at).getTime(),
-        comments: (p.confession_comments || []).map(c => ({
-          id: c.id, nickname: c.nickname, text: c.content, createdAt: new Date(c.created_at).getTime()
-        }))
-      }));
-      return postsCache;
     }
 
-    async function refreshPosts() { await loadPosts(); renderPosts(); }
+    async function refreshPosts() {
+      const result = await loadPosts();
+      if (result === null) return false;
+      renderPosts();
+      return true;
+    }
 
     async function handleCreatePost(e) {
       e.preventDefault();
+      const submitButton = document.querySelector('#confessionForm button[type="submit"]');
       const from = document.getElementById('fromNickname').value.trim();
       const to = document.getElementById('toNickname').value.trim();
       const content = document.getElementById('messageContent').value.trim();
@@ -755,16 +767,47 @@
       if (!/^[가-힣]{1,2}$/.test(from) || !/^[가-힣]{1,2}$/.test(to)) {
         showToast('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.'); return;
       }
-      if (!content) return;
-      if (password.length < 4) { showToast('삭제 비밀번호는 4자 이상 입력해 주세요.'); return; }
-      const { error } = await supabase.rpc('create_confession', {
-        p_from_nickname: from, p_to_nickname: to, p_content: content,
-        p_password: password, p_theme: selectedTheme
-      });
-      if (error) { console.error(error); showToast('게시글 등록에 실패했습니다. SQL 설정을 확인해 주세요.'); return; }
-      document.getElementById('confessionForm').reset();
-      selectTheme('pink'); closeWriteModal();
-      await refreshPosts(); showToast('소중한 마음이 등록되었습니다.');
+      if (!content) { showToast('전하고 싶은 이야기를 입력해 주세요.'); return; }
+      if (password.length < 4) { showToast('비밀번호는 4자 이상 입력해 주세요.'); return; }
+
+      if (submitButton) { submitButton.disabled = true; submitButton.textContent = '등록 중...'; }
+      try {
+        const { data, error } = await supabase.rpc('create_confession', {
+          p_from_nickname: from, p_to_nickname: to, p_content: content,
+          p_password: password, p_theme: selectedTheme
+        });
+        if (error) {
+          console.error('게시글 등록 RPC 오류:', error);
+          showToast('등록 오류: ' + (error.message || 'Supabase SQL 설정을 확인해 주세요.'));
+          return;
+        }
+
+        const loaded = await loadPosts();
+        if (loaded === null) {
+          showToast('등록 요청은 전달됐지만 게시글을 다시 불러오지 못했습니다. 화면 오류 내용을 확인해 주세요.');
+          return;
+        }
+
+        const visible = loaded.some(post =>
+          post.from === from && post.to === to && post.content === content
+        );
+        if (!visible) {
+          console.warn('create_confession 응답:', data);
+          showToast('등록 요청 후 게시글이 목록에 없습니다. Supabase 등록 함수와 조회 권한을 확인해야 합니다.');
+          return;
+        }
+
+        renderPosts();
+        document.getElementById('confessionForm').reset();
+        selectTheme('pink');
+        closeWriteModal();
+        showToast('소중한 마음이 등록되었습니다.');
+      } catch (err) {
+        console.error('게시글 등록 예외:', err);
+        showToast('등록 중 오류: ' + (err.message || err));
+      } finally {
+        if (submitButton) { submitButton.disabled = false; submitButton.textContent = '마음 전달하기'; }
+      }
     }
 
     function openResponseModal(postId) {
