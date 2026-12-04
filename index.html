@@ -430,16 +430,41 @@
       -webkit-overflow-scrolling: touch;
     }
     /* 입력창이 배경 장식에 가려지지 않도록 보장 */
+    /* 작성 모달을 화면 최상단에 올리고 입력칸이 실제로 포커스/입력되도록 고정 */
     #writeModal, #commentModal, #responseModal {
-      pointer-events: auto;
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 99999 !important;
+      pointer-events: auto !important;
+      isolation: isolate;
+    }
+    #writeModal > div, #commentModal > div, #responseModal > div {
+      position: relative !important;
+      z-index: 100000 !important;
+      pointer-events: auto !important;
+    }
+    #writeModal form, #writeModal label, #commentModal form, #commentModal label {
+      pointer-events: auto !important;
     }
     #writeModal input, #writeModal textarea,
     #commentModal input, #commentModal textarea {
+      display: block;
+      position: relative !important;
+      z-index: 100001 !important;
       pointer-events: auto !important;
-      position: relative;
-      z-index: 1;
-      user-select: text;
-      -webkit-user-select: text;
+      opacity: 1 !important;
+      visibility: visible !important;
+      color: #684e52 !important;
+      -webkit-text-fill-color: #684e52 !important;
+      caret-color: #985967 !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      touch-action: manipulation;
+    }
+    #fromNickname {
+      min-height: 42px !important;
+      background: #fffdfb !important;
+      cursor: text !important;
     }
 
   </style>
@@ -749,6 +774,12 @@
       const modal = document.getElementById('writeModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      const fromInput = document.getElementById('fromNickname');
+      if (fromInput) {
+        fromInput.disabled = false;
+        fromInput.readOnly = false;
+        window.setTimeout(() => fromInput.focus(), 80);
+      }
     }
 
     function closeWriteModal() {
