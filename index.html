@@ -430,27 +430,21 @@
       -webkit-overflow-scrolling: touch;
     }
     /* 입력창이 배경 장식에 가려지지 않도록 보장 */
-    /* 작성 모달을 화면 최상단에 올리고 입력칸이 실제로 포커스/입력되도록 고정 */
+    /* 모달은 화면 위에 표시하되, 모바일 브라우저의 기본 입력 동작은 방해하지 않음 */
     #writeModal, #commentModal, #responseModal {
       position: fixed !important;
       inset: 0 !important;
-      z-index: 99999 !important;
+      z-index: 9999 !important;
       pointer-events: auto !important;
-      isolation: isolate;
     }
     #writeModal > div, #commentModal > div, #responseModal > div {
-      position: relative !important;
-      z-index: 100000 !important;
       pointer-events: auto !important;
-    }
-    #writeModal form, #writeModal label, #commentModal form, #commentModal label {
-      pointer-events: auto !important;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
     }
     #writeModal input, #writeModal textarea,
     #commentModal input, #commentModal textarea {
-      display: block;
-      position: relative !important;
-      z-index: 100001 !important;
       pointer-events: auto !important;
       opacity: 1 !important;
       visibility: visible !important;
@@ -459,19 +453,23 @@
       caret-color: #985967 !important;
       user-select: text !important;
       -webkit-user-select: text !important;
+      font-size: 16px !important;
     }
-    /* 두 닉네임 입력칸은 동일한 크기와 모바일 터치 입력을 사용 */
+    /* 두 닉네임 입력칸은 같은 크기로 유지하고 네이티브 모바일 키보드 사용 */
     #fromNickname, #toNickname {
+      display: block !important;
       width: 100% !important;
-      min-height: 34px !important;
-      height: 34px !important;
+      height: 38px !important;
+      min-height: 38px !important;
       box-sizing: border-box !important;
+      padding: 8px 10px !important;
       background: #fffdfb !important;
       cursor: text !important;
-      -webkit-appearance: none;
-      appearance: none;
-      -webkit-user-modify: read-write !important;
-      -webkit-tap-highlight-color: transparent;
+      pointer-events: auto !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      touch-action: manipulation !important;
+      font-size: 16px !important;
     }
     #fromNickname:focus, #toNickname:focus {
       outline: 2px solid rgba(201, 127, 145, .35) !important;
@@ -531,7 +529,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
             <label for="fromNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="fromNickname" name="fromNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <input type="text" id="fromNickname" name="fromNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" onClick="this.focus()" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div class="min-w-0">
             <label for="toNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
