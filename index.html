@@ -756,14 +756,32 @@
         comments: []
       };
 
-      const { error } = await _supabase.from('posts').insert([newPost]);
+      let insertResult;
+      try {
+        insertResult = await _supabase.from('posts').insert([newPost]);
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = '마음 전달하기';
+        console.error('Post insert exception:', err);
+        showToast('등록 오류: ' + (err?.message || '네트워크 연결을 확인해 주세요.'));
+        return;
+      }
 
       btn.disabled = false;
       btn.textContent = '마음 전달하기';
 
-      if (error) {
-        console.error('Insert error:', error);
-        showToast('등록 중 오류가 발생했습니다. 다시 시도해 주세요.');
+      if (insertResult?.error) {
+        const err = insertResult.error;
+        console.error('Supabase post insert error:', {
+          message: err.message,
+          details: err.details,
+          hint: err.hint,
+          code: err.code
+        });
+        const reason = [err.message, err.details, err.hint, err.code]
+          .filter(Boolean)
+          .join(' / ');
+        showToast('등록 오류: ' + (reason || 'Supabase 저장에 실패했습니다.'));
         return;
       }
 
