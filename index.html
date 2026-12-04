@@ -25,8 +25,8 @@
     }
     body {
       background-color: #fff9fa;
-      /* 나중에 배경을 바꾸려면 아래 background.jpg 파일만 교체하세요. */
-      background-image: linear-gradient(rgba(255, 246, 246, .10), rgba(255, 246, 246, .10)), url("./heart_rose_background.webp");
+      /* 배경을 바꾸려면 dakka_background.webp 파일만 같은 폴더에서 교체하면 됩니다. */
+      background-image: linear-gradient(rgba(255, 246, 246, .10), rgba(255, 246, 246, .10)), url("./dakka_background.webp");
       background-position: center top;
       background-repeat: no-repeat;
       background-size: cover;
@@ -151,9 +151,34 @@
       box-shadow: 0 8px 24px rgba(92, 67, 85, .045) !important;
       padding: 12px 14px !important;
     }
-    #writeModal, #responseModal {
-      background: rgba(47, 37, 49, .42) !important;
+    #writeModal, #commentModal, #responseModal {
+      background: rgba(47, 37, 49, .48) !important;
       backdrop-filter: blur(7px);
+    }
+    /* 댓글 작성 팝업의 입력 네모칸을 조금 더 진한 색으로 */
+    #commentModal > div {
+      background: #fff8fb !important;
+      border: 1px solid rgba(218, 177, 199, .95) !important;
+      border-radius: 25px !important;
+      box-shadow: 0 24px 70px rgba(49, 31, 48, .24) !important;
+    }
+    #commentModal input,
+    #commentModal textarea {
+      background: #f7eaf1 !important;
+      border: 1px solid #d9b6c8 !important;
+      color: #5f4854 !important;
+      border-radius: 12px !important;
+    }
+    #commentModal input::placeholder,
+    #commentModal textarea::placeholder {
+      color: #9b8290 !important;
+      opacity: 1 !important;
+    }
+    #commentModal input:focus,
+    #commentModal textarea:focus {
+      background: #fff !important;
+      border-color: #bd7898 !important;
+      box-shadow: 0 0 0 3px rgba(189, 120, 152, .16) !important;
     }
     #writeModal > div, #responseModal > div {
       border: 1px solid rgba(238, 218, 230, .95) !important;
@@ -403,9 +428,8 @@
       text-shadow: 0 1px 0 rgba(255,255,255,.96), 0 1px 4px rgba(255,255,255,.55) !important;
     }
 
-  
 
-    /* 상단 제목과 마음 전달하기 버튼은 고정하고, 게시물 영역만 스크롤 */
+    /* 상단 제목과 마음 전달하기 버튼은 고정하고, 아래 게시글 영역만 스크롤 */
     html, body {
       height: 100%;
       min-height: 0;
@@ -429,26 +453,64 @@
       overflow-y: auto;
       overscroll-behavior: contain;
       -webkit-overflow-scrolling: touch;
-      padding-top: 18px !important;
-      padding-bottom: 32px !important;
+    }
+    /* 입력창이 배경 장식에 가려지지 않도록 보장 */
+    /* 모달은 화면 위에 표시하되, 모바일 브라우저의 기본 입력 동작은 방해하지 않음 */
+    #writeModal, #commentModal, #responseModal {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 9999 !important;
+      pointer-events: auto !important;
+    }
+    #writeModal > div, #commentModal > div, #responseModal > div {
+      pointer-events: auto !important;
+      max-height: calc(100dvh - 24px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    #writeModal input, #writeModal textarea,
+    #commentModal input, #commentModal textarea {
+      pointer-events: auto !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      color: #684e52 !important;
+      -webkit-text-fill-color: #684e52 !important;
+      caret-color: #985967 !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      font-size: 16px !important;
+    }
+    /* 두 닉네임 입력칸은 같은 크기로 유지하고 네이티브 모바일 키보드 사용 */
+    #fromNickname, #toNickname {
+      position: relative !important;
+      z-index: 2 !important;
+      display: block !important;
+      width: 100% !important;
+      height: 38px !important;
+      min-height: 38px !important;
+      box-sizing: border-box !important;
+      padding: 8px 10px !important;
+      background: #fffdfb !important;
+      cursor: text !important;
+      pointer-events: auto !important;
+      -webkit-appearance: none !important;
+      appearance: none !important;
+      touch-action: pan-y !important;
+      -webkit-user-modify: read-write-plaintext-only !important;
+      font-size: 16px !important;
+    }
+    #writeModal label[for="fromNickname"] {
+      position: relative !important;
+      z-index: 2 !important;
+      pointer-events: auto !important;
+      cursor: text !important;
+    }
+    #fromNickname:focus, #toNickname:focus {
+      outline: 2px solid rgba(201, 127, 145, .35) !important;
+      outline-offset: 1px;
     }
 
-    /* 모바일 첫 번째 닉네임 입력칸 터치 및 한글 입력 안정화 */
-    #writeModal { z-index: 1000 !important; pointer-events: auto !important; }
-    #writeModal > div { position: relative; z-index: 1001; pointer-events: auto !important; }
-    #writeModal form, #writeModal form > div { pointer-events: auto !important; }
-    #writeModal input#fromNickname, #writeModal input#toNickname {
-      position: relative !important; z-index: 1002 !important; display: block !important;
-      width: 100% !important; min-width: 0 !important; min-height: 46px !important;
-      font-size: 16px !important; line-height: 1.4 !important; touch-action: manipulation !important;
-      -webkit-user-select: text !important; user-select: text !important; -webkit-appearance: none;
-    }
-    @media (max-width: 640px) {
-      #writeModal { align-items: flex-start !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; padding: 12px !important; }
-      #writeModal > div { margin: auto 0 !important; max-height: calc(100dvh - 24px) !important; overflow-y: auto !important; }
-    }
-
-</style>
+  </style>
 </head>
 <body class="text-slate-700 antialiased">
 
@@ -459,7 +521,7 @@
         <h1 class="text-3xl sm:text-4xl font-normal text-slate-800 tracking-wide leading-tight">DaKKa 고백게시판</h1>
         <p class="text-sm sm:text-base font-normal tracking-wide text-slate-700 mt-2">속앓이 이제 그만! 마음을 전하고 답장을 받아 보세요~♡</p>
       </div>
-      <button onclick="document.getElementById(&quot;writeModal&quot;).classList.remove(&quot;hidden&quot;); document.getElementById(&quot;writeModal&quot;).classList.add(&quot;flex&quot;);" class="w-40 max-w-full justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-md shadow-pink-200 transition flex items-center gap-1.5">
+      <button onclick="openWriteModal()" class="w-40 max-w-full justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-md shadow-pink-200 transition flex items-center gap-1.5">
         <span class="text-base">♥</span><span>마음 전달하기</span>
       </button>
     </div>
@@ -474,9 +536,10 @@
       <p class="text-xs text-slate-400 mt-1">새로운 고백을 작성하거나 필터 상태를 변경해 보세요!</p>
     </div>
 
+
   <div class="max-w-4xl mx-auto px-4 pb-8">
     <section class="flex flex-wrap justify-center items-center gap-2 text-[11px] text-slate-400/80">
-      <button id="adminStatus" type="button" onclick="(function(){const i=document.getElementById(&quot;adminPassword&quot;),b=document.getElementById(&quot;adminLoginBtn&quot;);const open=i.classList.contains(&quot;hidden&quot;);i.classList.toggle(&quot;hidden&quot;,!open);b.classList.toggle(&quot;hidden&quot;,!open);if(open)i.focus();else i.value=&quot;&quot;;})()"
+      <button id="adminStatus" type="button" onclick="toggleAdminLogin()"
         class="px-1 py-1 text-slate-400/70 hover:text-slate-600 cursor-pointer bg-transparent border-0 shadow-none">관리자 모드</button>
       <input id="adminPassword" type="password" placeholder="비밀번호 입력"
         class="hidden w-32 px-3 py-1.5 rounded-full border border-slate-200 bg-white/90 text-xs text-slate-600 focus:outline-none focus:border-pink-300" />
@@ -493,18 +556,18 @@
     <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl border border-pink-100 relative">
       <div class="flex items-center justify-between mb-4">
         <h2 class="text-lg font-bold text-slate-800 flex items-center gap-2">마음 전달하기</h2>
-        <button onclick="document.getElementById(&quot;writeModal&quot;).classList.add(&quot;hidden&quot;); document.getElementById(&quot;writeModal&quot;).classList.remove(&quot;flex&quot;);" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400">✕</button>
+        <button onclick="closeWriteModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-400">✕</button>
       </div>
 
       <form id="confessionForm" onsubmit="handleCreatePost(event)" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
-            <label class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="fromNickname" name="fromNickname" required maxlength="2" pattern="[가-힣]{1,2}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <label for="fromNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
+            <input type="text" id="fromNickname" name="fromNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div class="min-w-0">
-            <label class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="toNickname" name="toNickname" required maxlength="2" pattern="[가-힣]{1,2}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="next" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <label for="toNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
+            <input type="text" id="toNickname" name="toNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
         </div>
         <div>
@@ -522,14 +585,11 @@
             <label class="block text-xs font-bold text-slate-600">전하고 싶은 이야기 <span class="text-rose-500">*</span></label>
             <input type="password" id="postPassword" required minlength="4" maxlength="20" placeholder="비밀번호" aria-label="비밀번호" class="w-20 sm:w-24 px-2 py-1 rounded-lg border border-slate-200 text-xs text-center focus:outline-none focus:border-pink-400" />
           </div>
-          <textarea id="messageContent" required rows="3" maxlength="300" placeholder="진심을 담아 따뜻하게 적어보세요. (최대 300자)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm font-letter leading-relaxed focus:outline-none focus:border-pink-400 resize-none" style="height:88px; min-height:88px;"></textarea>
+          <textarea id="messageContent" required rows="4" maxlength="300" placeholder="진심을 담아 따뜻하게 적어보세요. (최대 300자)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-letter leading-relaxed focus:outline-none focus:border-pink-400 resize-none"></textarea>
         </div>
-        <div id="postSubmitMessage" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed" role="status" aria-live="polite"></div>
         <div class="pt-2 flex gap-2">
-          <button type="button" onclick="document.getElementById(&quot;writeModal&quot;).classList.add(&quot;hidden&quot;); document.getElementById(&quot;writeModal&quot;).classList.remove(&quot;flex&quot;);" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">취소</button>
-          <button type="submit"
-            onclick="(function(){const box=document.getElementById('postSubmitMessage');if(box){box.textContent='등록 버튼 클릭은 확인됐습니다. 입력값을 확인하고 있습니다.';box.classList.remove('hidden');box.style.background='rgba(254,243,199,.95)';box.style.color='#92400e';}})()"
-            class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-md shadow-pink-200 transition">마음 전달하기</button>
+          <button type="button" onclick="closeWriteModal()" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">취소</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-md shadow-pink-200 transition">마음 전달하기</button>
         </div>
       </form>
     </div>
@@ -547,8 +607,8 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">닉네임 <span class="text-rose-500">*</span></label>
-            <input type="text" id="commentNickname" required maxlength="2" pattern="[가-힣]{1,2}"
-              title="한글 한 글자 또는 두 글자만 입력해 주세요." oninput="sanitizeNickname(this)"
+            <input type="text" id="commentNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done"
+              title="한글 한 글자 또는 두 글자만 입력해 주세요."
               placeholder="닉네임" class="w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div>
@@ -621,21 +681,19 @@
 
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-800/90 text-white text-xs sm:text-sm shadow-lg transition">알림 메시지</div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    // Supabase project settings
-    const SUPABASE_URL = 'https://clwjmgcehicqxcqeicoe.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_k0iOtAqgxBmroXr1H6Xnlg_Y7yM5FZe';
-    const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+    const STORAGE_KEY = 'confession_board_posts_v3';
+    const OWNER_KEY_STORAGE = 'dak_confession_owner_key_v1';
+    function getOwnerKey() {
+      let key = localStorage.getItem(OWNER_KEY_STORAGE);
+      if (!key) {
+        key = 'owner-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem(OWNER_KEY_STORAGE, key);
+      }
+      return key;
+    }
+    const currentOwnerKey = getOwnerKey();
     let selectedTheme = 'pink';
-    let postsCache = [];
-    let isAdmin = false;
-    let adminPasswordForSession = '';
-    const OWNER_POSTS_KEY = 'dak_owned_confession_ids_v1';
-    function getOwnedPostIds() { try { return JSON.parse(localStorage.getItem(OWNER_POSTS_KEY) || '[]'); } catch (_) { return []; } }
-    function rememberOwnedPost(id) { if (!id) return; const ids = getOwnedPostIds(); if (!ids.includes(String(id))) { ids.push(String(id)); localStorage.setItem(OWNER_POSTS_KEY, JSON.stringify(ids)); } }
-    function forgetOwnedPost(id) { localStorage.setItem(OWNER_POSTS_KEY, JSON.stringify(getOwnedPostIds().filter(x => x !== String(id)))); }
 
     const THEME_STYLES = {
       pink: { bg: 'bg-rose-50/90', border: 'border-rose-200', badge: 'bg-rose-100 text-rose-700', accent: 'text-rose-600' },
@@ -645,12 +703,61 @@
       butter: { bg: 'bg-amber-50/90', border: 'border-amber-200', badge: 'bg-amber-100 text-amber-700', accent: 'text-amber-600' }
     };
 
+    const DEFAULT_POSTS = [
+      {
+        id: 'post-1',
+        from: '이어폰낀키큰애',
+        to: '단발머리햇살',
+        content: '매일 아침 같은 버스정류장에서 마주칠 때마다 하루가 기분 좋게 시작돼요. 이번 주말에 같이 커피 한잔할래요?',
+        theme: 'pink',
+        status: 'accepted',
+        responseNote: '저도 늘 반가웠어요! 이번 주 토요일에 커피 마셔요.',
+        createdAt: Date.now() - 3600000 * 5,
+        comments: [
+          { id: 'c-1', nickname: '지나가던큐피드', text: '우와 승낙이라니!! 두 분 너무 축하드려요.', createdAt: Date.now() - 3600000 * 3 }
+        ]
+      },
+      {
+        id: 'post-2',
+        from: '밤하늘별빛',
+        to: '창가자리독서왕',
+        content: '항상 조용히 책 읽는 모습이 참 멋져 보였어요. 용기 내서 이렇게 마음을 전해봅니다.',
+        theme: 'lavender',
+        status: 'pending',
+        responseNote: '',
+        createdAt: Date.now() - 3600000 * 2,
+        comments: [
+          { id: 'c-2', nickname: '응원단장', text: '용기 있는 고백 멋집니다! 좋은 결과 있길 바랄게요!', createdAt: Date.now() - 3600000 }
+        ]
+      }
+    ];
+
+    function loadPosts() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_POSTS));
+        return DEFAULT_POSTS;
+      }
+      try { return JSON.parse(saved); }
+      catch (e) { return DEFAULT_POSTS; }
+    }
+
+    function savePosts(posts) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+    }
+
+    // 관리자 모드는 현재 브라우저 탭에서 로그인 상태를 유지합니다.
+    // 공개 사이트에서 안전하게 운영하려면 서버(Supabase 등)에서 권한을 검증해야 합니다.
+    const ADMIN_PASSWORD = 'goni4050';
+    let isAdmin = sessionStorage.getItem('dak_admin_logged_in') === 'true';
+
     function updateAdminUI() {
       const status = document.getElementById('adminStatus');
       const passwordInput = document.getElementById('adminPassword');
       const loginBtn = document.getElementById('adminLoginBtn');
       const logoutBtn = document.getElementById('adminLogoutBtn');
       if (!status || !passwordInput || !loginBtn || !logoutBtn) return;
+
       status.textContent = isAdmin ? '관리자 로그인됨' : '관리자 모드';
       status.classList.toggle('hidden', isAdmin);
       passwordInput.classList.add('hidden');
@@ -660,39 +767,24 @@
     }
 
     function toggleAdminLogin() {
-      const input = document.getElementById('adminPassword');
-      const button = document.getElementById('adminLoginBtn');
-      const open = input.classList.contains('hidden');
-      input.classList.toggle('hidden', !open);
-      button.classList.toggle('hidden', !open);
-      if (open) input.focus(); else input.value = '';
+      const passwordInput = document.getElementById('adminPassword');
+      const loginBtn = document.getElementById('adminLoginBtn');
+      const isOpen = !passwordInput.classList.contains('hidden');
+      passwordInput.classList.toggle('hidden', isOpen);
+      loginBtn.classList.toggle('hidden', isOpen);
+      if (!isOpen) passwordInput.focus();
+      else passwordInput.value = '';
     }
 
-    async function adminLogin() {
+    function adminLogin() {
       const input = document.getElementById('adminPassword');
-      const password = input.value;
-      if (!password) { showToast('관리자 비밀번호를 입력해 주세요.'); return; }
-      let result;
-      try {
-        result = await supabase.rpc('admin_login', { p_password: password });
-      } catch (err) {
-        console.error('관리자 로그인 예외:', err);
-        showToast('관리자 로그인 연결 오류: ' + (err.message || err));
-        return;
-      }
-      const { data, error } = result;
-      if (error) {
-        console.error('관리자 로그인 RPC 오류:', error);
-        showToast('관리자 로그인 오류: ' + (error.message || 'Supabase 관리자 SQL 설정을 확인해 주세요.'));
-        return;
-      }
-      if (data !== true) {
-        showToast('관리자 비밀번호가 일치하지 않습니다. SQL에 등록한 비밀번호를 확인해 주세요.');
+      if (input.value !== ADMIN_PASSWORD) {
+        showToast('관리자 비밀번호가 일치하지 않습니다.');
         input.value = '';
         return;
       }
       isAdmin = true;
-      adminPasswordForSession = password;
+      sessionStorage.setItem('dak_admin_logged_in', 'true');
       input.value = '';
       updateAdminUI();
       showToast('관리자 모드로 로그인했습니다.');
@@ -700,23 +792,27 @@
 
     function adminLogout() {
       isAdmin = false;
-      adminPasswordForSession = '';
+      sessionStorage.removeItem('dak_admin_logged_in');
       updateAdminUI();
       showToast('관리자 모드에서 로그아웃했습니다.');
     }
 
     function escapeHTML(str) {
-      return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
 
     function formatTime(timestamp) {
-      const date = new Date(timestamp);
-      const diff = Math.floor((Date.now() - date.getTime()) / 1000);
+      const diff = Math.floor((Date.now() - timestamp) / 1000);
       if (diff < 60) return '방금 전';
       if (diff < 3600) return `${Math.floor(diff / 60)}분 전`;
       if (diff < 86400) return `${Math.floor(diff / 3600)}시간 전`;
-      return `${date.getMonth() + 1}월 ${date.getDate()}일`;
+      const d = new Date(timestamp);
+      return `${d.getMonth() + 1}월 ${d.getDate()}일`;
     }
 
     function showToast(msg) {
@@ -729,337 +825,328 @@
 
     function openWriteModal() {
       const modal = document.getElementById('writeModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      const fromInput = document.getElementById('fromNickname');
+      if (fromInput) {
+        fromInput.disabled = false;
+        fromInput.readOnly = false;
+      }
     }
+
     function closeWriteModal() {
       const modal = document.getElementById('writeModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
+
     function openCommentModal(postId) {
       document.getElementById('commentPostId').value = postId;
       document.getElementById('commentForm').reset();
       const modal = document.getElementById('commentModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
+
     function closeCommentModal() {
       const modal = document.getElementById('commentModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     }
+
     function selectTheme(theme) {
       selectedTheme = theme;
       document.querySelectorAll('.theme-btn').forEach(btn => {
-        const active = btn.dataset.theme === theme;
-        btn.classList.toggle('border-rose-500', active);
-        btn.classList.toggle('ring-2', active);
-        btn.classList.toggle('ring-rose-200', active);
-        btn.classList.toggle('border-transparent', !active);
+        if (btn.dataset.theme === theme) {
+          btn.classList.add('border-rose-500', 'ring-2', 'ring-rose-200');
+          btn.classList.remove('border-transparent');
+        } else {
+          btn.classList.remove('border-rose-500', 'ring-2', 'ring-rose-200');
+          btn.classList.add('border-transparent');
+        }
       });
     }
+
     function sanitizeNickname(input) {
       input.value = input.value.replace(/[^가-힣]/g, '').slice(0, 2);
     }
 
-    async function loadPosts() {
-      try {
-        const { data, error } = await supabase
-          .from('confessions')
-          .select('id, from_nickname, to_nickname, content, theme, status, response_note, created_at, confession_comments(id, nickname, content, created_at)')
-          .order('created_at', { ascending: false });
-        if (error) {
-          console.error('게시글 조회 오류:', error);
-          showToast('게시글 조회 오류: ' + (error.message || 'Supabase 설정을 확인해 주세요.'));
-          return null;
-        }
-        postsCache = (data || []).map(p => ({
-          id: p.id, from: p.from_nickname, to: p.to_nickname, content: p.content,
-          theme: p.theme || 'pink', status: p.status || 'pending',
-          responseNote: p.response_note || '', createdAt: new Date(p.created_at).getTime(),
-          comments: (p.confession_comments || []).map(c => ({
-            id: c.id, nickname: c.nickname, text: c.content, createdAt: new Date(c.created_at).getTime()
-          }))
-        }));
-        return postsCache;
-      } catch (err) {
-        console.error('게시글 조회 예외:', err);
-        showToast('게시글 조회 중 오류가 발생했습니다: ' + (err.message || err));
-        return null;
-      }
-    }
-
-    async function refreshPosts() {
-      const result = await loadPosts();
-      if (result === null) return false;
-      renderPosts();
-      return true;
-    }
-
-    function setPostSubmitMessage(message, isError = false) {
-      const box = document.getElementById('postSubmitMessage');
-      if (!box) { showToast(message); return; }
-      box.textContent = message;
-      box.classList.remove('hidden');
-      box.style.background = isError ? 'rgba(254, 226, 226, .92)' : 'rgba(220, 252, 231, .92)';
-      box.style.color = isError ? '#991b1b' : '#166534';
-    }
-
-    async function handleCreatePost(e) {
+    function handleCreatePost(e) {
       e.preventDefault();
-      const submitButton = document.querySelector('#confessionForm button[type="submit"]');
       const from = document.getElementById('fromNickname').value.trim();
       const to = document.getElementById('toNickname').value.trim();
       const content = document.getElementById('messageContent').value.trim();
       const password = document.getElementById('postPassword').value;
-      const messageBox = document.getElementById('postSubmitMessage');
+      if (!/^[가-힣]{1,2}$/.test(from) || !/^[가-힣]{1,2}$/.test(to)) { showToast('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.'); return; }
+      if (!from || !to || !content) return;
+      if (password.length < 4) { showToast('삭제 비밀번호는 4자 이상 입력해 주세요.'); return; }
 
-      if (messageBox) {
-        messageBox.textContent = '등록 요청을 시작했습니다. 잠시만 기다려 주세요.';
-        messageBox.classList.remove('hidden');
-        messageBox.style.background = 'rgba(220, 252, 231, .92)';
-        messageBox.style.color = '#166534';
-      }
-      if (!/^[가-힣]{1,2}$/.test(from) || !/^[가-힣]{1,2}$/.test(to)) {
-        setPostSubmitMessage('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.', true); return;
-      }
-      if (!content) { setPostSubmitMessage('전하고 싶은 이야기를 입력해 주세요.', true); return; }
-      if (password.length < 4) { setPostSubmitMessage('비밀번호는 4자 이상 입력해 주세요.', true); return; }
+      const posts = loadPosts();
+      const newPost = {
+        id: 'post-' + Date.now(),
+        ownerKey: currentOwnerKey,
+        from, to, content, password,
+        theme: selectedTheme,
+        status: 'pending',
+        responseNote: '',
+        createdAt: Date.now(),
+        comments: []
+      };
 
-      if (submitButton) { submitButton.disabled = true; submitButton.textContent = '등록 중...'; }
-
-      try {
-        // 등록 전 기존 게시글 ID를 확보해, 같은 내용의 예전 게시글을 신규 등록으로 오인하지 않도록 합니다.
-        const before = await supabase
-          .from('confessions')
-          .select('id')
-          .order('created_at', { ascending: false });
-
-        if (before.error) {
-          console.error('등록 전 게시글 확인 오류:', before.error);
-          setPostSubmitMessage('등록 전 게시글 확인에 실패했습니다: ' + before.error.message, true);
-          return;
-        }
-        const previousIds = new Set((before.data || []).map(row => String(row.id)));
-
-        const result = await supabase.rpc('create_confession', {
-          p_from_nickname: from,
-          p_to_nickname: to,
-          p_content: content,
-          p_password: password,
-          p_theme: selectedTheme
-        });
-
-        if (result.error) {
-          console.error('게시글 등록 RPC 오류:', result.error);
-          setPostSubmitMessage('등록 오류: ' + (result.error.message || 'Supabase 등록 함수를 확인해 주세요.'), true);
-          return;
-        }
-
-        // RPC 성공 응답만으로 성공 처리하지 않고, 실제로 새 ID가 생성됐는지 확인합니다.
-        const after = await supabase
-          .from('confessions')
-          .select('id, from_nickname, to_nickname, content, theme, status, response_note, created_at, confession_comments(id, nickname, content, created_at)')
-          .order('created_at', { ascending: false });
-
-        if (after.error) {
-          console.error('등록 후 게시글 확인 오류:', after.error);
-          setPostSubmitMessage('등록 요청은 처리됐을 수 있지만 목록 확인에 실패했습니다: ' + after.error.message, true);
-          return;
-        }
-
-        const newPost = (after.data || []).find(row =>
-          !previousIds.has(String(row.id)) &&
-          row.from_nickname === from &&
-          row.to_nickname === to &&
-          row.content === content
-        );
-
-        if (!newPost) {
-          console.warn('create_confession 응답:', result.data);
-          setPostSubmitMessage('새 게시글이 데이터베이스에서 확인되지 않았습니다. 작성창은 닫지 않았어요. 관리자에게 이 메시지와 함께 알려주세요.', true);
-          return;
-        }
-
-        rememberOwnedPost(newPost.id);
-
-        postsCache = (after.data || []).map(p => ({
-          id: p.id, from: p.from_nickname, to: p.to_nickname, content: p.content,
-          theme: p.theme || 'pink', status: p.status || 'pending',
-          responseNote: p.response_note || '', createdAt: new Date(p.created_at).getTime(),
-          comments: (p.confession_comments || []).map(c => ({
-            id: c.id, nickname: c.nickname, text: c.content, createdAt: new Date(c.created_at).getTime()
-          }))
-        }));
-
-        renderPosts();
-        document.getElementById('confessionForm').reset();
-        selectTheme('pink');
-        closeWriteModal();
-        showToast('소중한 마음이 등록되었습니다.');
-      } catch (err) {
-        console.error('게시글 등록 예외:', err);
-        setPostSubmitMessage('등록 중 오류: ' + (err.message || err), true);
-      } finally {
-        if (submitButton) { submitButton.disabled = false; submitButton.textContent = '마음 전달하기'; }
-      }
+      posts.unshift(newPost);
+      savePosts(posts);
+      document.getElementById('confessionForm').reset();
+      selectTheme('pink');
+      closeWriteModal();
+      renderPosts();
+      showToast('소중한 마음이 등록되었습니다.');
     }
 
     function openResponseModal(postId) {
-      if (!isAdmin) { showToast('관리자 로그인 후 이용해 주세요.'); return; }
-      const post = postsCache.find(p => p.id === postId);
+      const posts = loadPosts();
+      const post = posts.find(p => p.id === postId);
       if (!post) return;
+
       document.getElementById('respPostId').value = post.id;
       document.getElementById('respTargetNickname').textContent = post.to;
       document.getElementById('respNoteInput').value = post.responseNote || '';
-      document.querySelectorAll('input[name="respDecision"]').forEach(r => r.checked = r.value === post.status);
-      const modal = document.getElementById('responseModal');
-      modal.classList.remove('hidden'); modal.classList.add('flex');
-    }
-    function closeResponseModal() {
-      const modal = document.getElementById('responseModal');
-      modal.classList.add('hidden'); modal.classList.remove('flex');
-    }
-    async function handleSaveResponse(e) {
-      e.preventDefault();
-      if (!isAdmin) return;
-      const postId = document.getElementById('respPostId').value;
-      const decision = document.querySelector('input[name="respDecision"]:checked');
-      const note = document.getElementById('respNoteInput').value.trim();
-      if (!decision) return;
-      const { data, error } = await supabase.rpc('admin_update_response', {
-        p_confession_id: postId, p_status: decision.value,
-        p_response_note: note, p_admin_password: adminPasswordForSession
+
+      document.querySelectorAll('input[name="respDecision"]').forEach(radio => {
+        radio.checked = (radio.value === post.status);
       });
-      if (error || data !== true) { console.error(error); showToast('답장 저장에 실패했습니다.'); return; }
-      closeResponseModal(); await refreshPosts(); showToast('답장이 저장되었습니다.');
-    }
-    async function resetResponse() {
-      if (!isAdmin) return;
-      const postId = document.getElementById('respPostId').value;
-      const { data, error } = await supabase.rpc('admin_update_response', {
-        p_confession_id: postId, p_status: 'pending',
-        p_response_note: '', p_admin_password: adminPasswordForSession
-      });
-      if (error || data !== true) { console.error(error); showToast('초기화에 실패했습니다.'); return; }
-      closeResponseModal(); await refreshPosts(); showToast('답장 상태를 초기화했습니다.');
+
+      const modal = document.getElementById('responseModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
 
-    async function handleAddComment(e) {
+    function closeResponseModal() {
+      const modal = document.getElementById('responseModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveResponse(e) {
+      e.preventDefault();
+      const postId = document.getElementById('respPostId').value;
+      const selectedRadio = document.querySelector('input[name="respDecision"]:checked');
+      const note = document.getElementById('respNoteInput').value.trim();
+      if (!selectedRadio) return;
+
+      const posts = loadPosts();
+      const target = posts.find(p => p.id === postId);
+      if (!target) return;
+
+      target.status = selectedRadio.value;
+      target.responseNote = note;
+      savePosts(posts);
+      closeResponseModal();
+      renderPosts();
+
+      if (target.status === 'accepted') {
+        showToast('마음을 승낙했습니다. 축하드려요!');
+      } else if (target.status === 'declined') {
+        showToast('정중한 거절 의사가 표시되었습니다.');
+      } else {
+        showToast('답변을 보류했습니다.');
+      }
+    }
+
+    function resetResponse() {
+      const postId = document.getElementById('respPostId').value;
+      const posts = loadPosts();
+      const target = posts.find(p => p.id === postId);
+      if (!target) return;
+
+      target.status = 'pending';
+      target.responseNote = '';
+      savePosts(posts);
+      closeResponseModal();
+      renderPosts();
+      showToast('답장 상태가 대기중으로 초기화되었습니다.');
+    }
+
+    function handleAddComment(e) {
       e.preventDefault();
       const postId = document.getElementById('commentPostId').value;
       const nickname = document.getElementById('commentNickname').value.trim();
       const password = document.getElementById('commentPassword').value;
-      const content = document.getElementById('commentText').value.trim();
-      if (!/^[가-힣]{1,2}$/.test(nickname)) { showToast('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.'); return; }
-      if (!content) return;
+      const text = document.getElementById('commentText').value.trim();
+
       if (password.length < 4) { showToast('삭제 비밀번호는 4자 이상 입력해 주세요.'); return; }
-      const { error } = await supabase.rpc('create_comment', {
-        p_confession_id: postId, p_nickname: nickname, p_content: content, p_password: password
+      if (!/^[가-힣]{1,2}$/.test(nickname)) { showToast('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.'); return; }
+      if (!nickname || !text) return;
+
+      const posts = loadPosts();
+      const target = posts.find(p => p.id === postId);
+      if (!target) return;
+      if (!Array.isArray(target.comments)) target.comments = [];
+
+      target.comments.push({
+        id: 'c-' + Date.now(),
+        nickname,
+        password,
+        text,
+        createdAt: Date.now()
       });
-      if (error) { console.error(error); showToast('댓글 등록에 실패했습니다.'); return; }
-      document.getElementById('commentForm').reset(); closeCommentModal();
-      await refreshPosts(); showToast('댓글이 등록되었습니다.');
+
+      savePosts(posts);
+      document.getElementById('commentForm').reset();
+      closeCommentModal();
+      renderPosts();
+      showToast('댓글이 등록되었습니다.');
     }
 
-    async function deletePost(postId) {
-      if (!isAdmin && !getOwnedPostIds().includes(String(postId))) {
-        showToast('작성한 글만 삭제할 수 있습니다.'); return;
+    function deletePost(postId) {
+      const posts = loadPosts();
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      if (!isAdmin && post.ownerKey !== currentOwnerKey) {
+        showToast('작성한 기기에서만 삭제할 수 있습니다.');
+        return;
+      }
+      if (!isAdmin) {
+        const entered = prompt('게시글 작성 시 설정한 삭제 비밀번호를 입력해 주세요.');
+        if (entered === null) return;
+        if (entered !== post.password) { showToast('비밀번호가 일치하지 않습니다.'); return; }
       }
       if (!confirm('이 게시글과 댓글을 모두 삭제할까요?')) return;
-      let data, error;
-      if (isAdmin) {
-        ({ data, error } = await supabase.rpc('admin_delete_confession', {
-          p_confession_id: postId, p_admin_password: adminPasswordForSession
-        }));
-      } else {
-        const password = prompt('게시글 작성 시 설정한 삭제 비밀번호를 입력해 주세요.');
-        if (password === null) return;
-        ({ data, error } = await supabase.rpc('delete_confession', {
-          p_confession_id: postId, p_password: password
-        }));
-      }
-      if (error || data !== true) { console.error(error); showToast('삭제하지 못했습니다. 비밀번호를 확인해 주세요.'); return; }
-      if (!isAdmin) forgetOwnedPost(postId);
-      await refreshPosts(); showToast('게시글이 삭제되었습니다.');
+      savePosts(posts.filter(p => p.id !== postId));
+      renderPosts();
+      showToast('게시글이 삭제되었습니다.');
     }
 
-    async function deleteComment(postId, commentId) {
-      if (!confirm('이 댓글을 삭제할까요?')) return;
-      let data, error;
-      if (isAdmin) {
-        ({ data, error } = await supabase.rpc('admin_delete_comment', {
-          p_comment_id: commentId, p_admin_password: adminPasswordForSession
-        }));
-      } else {
-        const password = prompt('댓글 작성 시 설정한 삭제 비밀번호를 입력해 주세요.');
-        if (password === null) return;
-        ({ data, error } = await supabase.rpc('delete_comment', {
-          p_comment_id: commentId, p_password: password
-        }));
+    function deleteComment(postId, commentId) {
+      const posts = loadPosts();
+      const post = posts.find(p => p.id === postId);
+      if (!post) return;
+      const comment = (post.comments || []).find(c => c.id === commentId);
+      if (!comment) return;
+      if (!isAdmin) {
+        const entered = prompt('댓글 작성 시 설정한 삭제 비밀번호를 입력해 주세요.');
+        if (entered === null) return;
+        if (entered !== comment.password) { showToast('비밀번호가 일치하지 않습니다.'); return; }
       }
-      if (error || data !== true) { console.error(error); showToast('댓글을 삭제하지 못했습니다. 비밀번호를 확인해 주세요.'); return; }
-      await refreshPosts(); showToast('댓글이 삭제되었습니다.');
+      if (!confirm('이 댓글을 삭제할까요?')) return;
+      post.comments = (post.comments || []).filter(c => c.id !== commentId);
+      savePosts(posts);
+      renderPosts();
+      showToast('댓글이 삭제되었습니다.');
     }
 
     function renderPosts() {
+      const posts = loadPosts();
       const listEl = document.getElementById('postList');
       const emptyEl = document.getElementById('emptyState');
-      const filtered = postsCache.slice().sort((a,b) => b.createdAt - a.createdAt);
-      if (!filtered.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+
+      // 상태/정렬 선택 영역은 화면에서 제거했으므로 모든 게시글을 최신순으로 표시
+      const filtered = posts.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
       emptyEl.classList.add('hidden');
       listEl.innerHTML = filtered.map(post => {
         const style = THEME_STYLES[post.theme] || THEME_STYLES.pink;
+        const status = post.status || 'pending';
         const comments = post.comments || [];
+
         let responseBoxHTML = '';
-        if (post.status === 'accepted' || post.status === 'declined' || post.status === 'hold') {
-          const accepted = post.status === 'accepted';
-          const label = accepted ? '[승낙]' : (post.status === 'declined' ? '[정중히 거절]' : '[답변 보류]');
-          responseBoxHTML = `<div class="mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-300/80">
-            <div class="text-xs font-bold text-rose-600">${label} ${escapeHTML(post.to)}님의 답장이 도착했어요.</div>
-            ${post.responseNote ? `<p class="text-xs text-slate-700 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
-            ${isAdmin ? `<button onclick="openResponseModal('${post.id}')" class="mt-2 px-2.5 py-1 rounded-lg bg-white text-[11px] border">답장 수정</button>` : ''}
-          </div>`;
-        } else {
-          responseBoxHTML = `<div class="mt-3 p-2.5 rounded-2xl bg-white/75 border border-dashed border-slate-300 flex items-center justify-between gap-2">
-            <span class="text-xs text-slate-500">⏳ <strong>속마음 기다리는 중</strong></span>
-            ${isAdmin ? `<button onclick="openResponseModal('${post.id}')" class="px-3 py-1 rounded-xl bg-pink-500 text-white text-xs font-bold">답장하기</button>` : '<span class="text-xs text-slate-400">답변 대기중</span>'}
-          </div>`;
-        }
-        const commentsHTML = comments.map(c => `<div class="bg-white/85 rounded-xl px-3 py-2 text-xs border border-slate-100">
-          <div class="flex items-center justify-between mb-0.5">
-            <span class="font-bold text-pink-600">${escapeHTML(c.nickname)}</span>
-            <button type="button" onclick="deleteComment('${post.id}','${c.id}')" class="text-[11px] text-slate-400 hover:text-rose-600">${isAdmin ? '댓글삭제' : '본인삭제'}</button>
-          </div><p class="text-slate-600 break-words">${escapeHTML(c.text)}</p></div>`).join('');
-        return `<article class="${style.bg} border ${style.border} rounded-3xl p-5 card-shadow flex flex-col justify-between transition">
-          <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-white/90 text-slate-700 border"><span>From.</span><span>${escapeHTML(post.from)}</span></span>
-                <span class="text-slate-300 text-xs">—</span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${style.badge}"><span>To.</span><span>${escapeHTML(post.to)}</span></span>
+        if (status === 'accepted') {
+          responseBoxHTML = `
+            <div class="mt-3 p-3 rounded-2xl bg-rose-500/10 border border-rose-300/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-col items-start gap-1 text-xs font-bold text-rose-600">
+                  <span class="text-rose-500">[승낙]</span>
+                  <span>${escapeHTML(post.to)}님이 마음을 받아주었어요!</span>
+                </div>
+                ${post.responseNote ? `<p class="text-xs text-slate-700 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
               </div>
-              ${(isAdmin || getOwnedPostIds().includes(String(post.id))) ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs text-slate-400 hover:text-rose-600">${isAdmin ? '게시물삭제' : '삭제'}</button>` : ''}
+              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 hover:text-rose-600 border border-rose-200 transition">수정</button>
+            </div>`;
+        } else if (status === 'declined') {
+          responseBoxHTML = `
+            <div class="mt-3 p-3 rounded-2xl bg-slate-500/10 border border-slate-300/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                  <span>[정중히 거절]</span>
+                  <span>${escapeHTML(post.to)}님의 답장이 도착했어요.</span>
+                </div>
+                ${post.responseNote ? `<p class="text-xs text-slate-600 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
+              </div>
+              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 hover:text-slate-800 border border-slate-200 transition">수정</button>
+            </div>`;
+        } else if (status === 'hold') {
+          responseBoxHTML = `
+            <div class="mt-3 p-3 rounded-2xl bg-amber-500/10 border border-amber-300/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-amber-700">
+                  <span>[답변 보류]</span>
+                  <span>${escapeHTML(post.to)}님이 조금 더 생각해 보기로 했어요.</span>
+                </div>
+                ${post.responseNote ? `<p class="text-xs text-slate-700 mt-1 break-words">"${escapeHTML(post.responseNote)}"</p>` : ''}
+              </div>
+              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-2.5 py-1 rounded-lg bg-white/90 text-[11px] font-medium text-slate-500 hover:text-amber-700 border border-amber-200 transition">수정</button>
+            </div>`;
+        } else {
+          responseBoxHTML = `
+            <div class="mt-3 p-2.5 rounded-2xl bg-white/75 border border-dashed border-slate-300 flex items-center justify-between gap-2">
+              <span class="text-xs text-slate-500">⏳ <strong>속마음 기다리는 중</span>
+              <button onclick="openResponseModal('${post.id}')" class="shrink-0 px-3 py-1 rounded-xl bg-pink-500 text-white text-xs font-bold hover:bg-pink-600 shadow-xs transition">답장하기</button>
+            </div>`;
+        }
+
+        const commentsHTML = comments.map(c => `
+          <div class="bg-white/85 rounded-xl px-3 py-2 text-xs border border-slate-100">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="font-bold text-pink-600">${escapeHTML(c.nickname)}</span>
+              ${isAdmin ? `<button type="button" onclick="deleteComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-rose-600">댓글삭제</button>` : ''}
             </div>
-            <p class="font-letter text-slate-800 text-base leading-relaxed whitespace-pre-line break-words my-3 min-h-[68px]">${escapeHTML(post.content)}</p>
-            ${responseBoxHTML}
-          </div>
-          <div class="mt-3 pt-3 border-t border-slate-200/60">
-            <div class="text-xs font-bold text-slate-500 mb-2">댓글 (${comments.length})</div>
-            <div class="space-y-1.5 max-h-36 overflow-y-auto mb-2.5 pr-0.5">${commentsHTML || '<p class="text-[11px] text-slate-400 py-1">첫 번째 댓글을 남겨보세요!</p>'}</div>
-            <button type="button" onclick="openCommentModal('${post.id}')" class="w-full py-2 rounded-xl bg-white/90 border border-pink-200 text-xs font-bold text-pink-600">댓글 작성하기</button>
-          </div>
-        </article>`;
+            <p class="text-slate-600 break-words">${escapeHTML(c.text)}</p>
+          </div>`).join('');
+
+        return `
+          <article class="${style.bg} border ${style.border} rounded-3xl p-5 card-shadow flex flex-col justify-between transition hover:-translate-y-0.5">
+            <div>
+              <div class="flex flex-col items-stretch gap-2 mb-3">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-white/90 text-slate-700 border border-slate-200/80">
+                    <span>From.</span><span>${escapeHTML(post.from)}</span>
+                  </span>
+                  <div class="flex items-center gap-3">
+                    ${!isAdmin && post.ownerKey && post.ownerKey === currentOwnerKey ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs font-medium text-rose-500 hover:text-rose-700">삭제</button>` : ''}
+                    ${isAdmin ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600">게시물삭제</button>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${style.badge}">
+                    <span>To.</span><span>${escapeHTML(post.to)}</span>
+                  </span>
+                </div>
+              </div>
+
+              <p class="font-letter text-slate-800 text-base leading-relaxed whitespace-pre-line break-words my-3 min-h-[68px]">${escapeHTML(post.content)}</p>
+              ${responseBoxHTML}
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-slate-200/60">
+              <div class="text-xs font-bold text-slate-500 mb-2">댓글 (${comments.length})</div>
+              <div class="space-y-1.5 max-h-36 overflow-y-auto mb-2.5 pr-0.5">
+                ${commentsHTML || '<p class="text-[11px] text-slate-400 py-1">첫 번째 댓글을 남겨보세요!</p>'}
+              </div>
+              <button type="button" onclick="openCommentModal('${post.id}')"
+                class="w-full py-2 rounded-xl bg-white/90 border border-pink-200 text-xs font-bold text-pink-600 hover:bg-pink-50 transition">
+                댓글 작성하기
+              </button>
+            </div>
+          </article>`;
       }).join('');
     }
 
-    async function initBoard() {
-      updateAdminUI();
-      await refreshPosts();
-      // 다른 방문자의 새 게시글과 댓글도 자동 반영
-      supabase.channel('public-confession-board')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'confessions' }, refreshPosts)
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'confession_comments' }, refreshPosts)
-        .subscribe();
-    }
-    initBoard();
+    updateAdminUI();
   </script>
 </body>
 </html>
