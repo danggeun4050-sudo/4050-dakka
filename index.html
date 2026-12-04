@@ -511,7 +511,9 @@
         <div id="postSubmitMessage" class="hidden rounded-xl px-3 py-2 text-xs leading-relaxed" role="status" aria-live="polite"></div>
         <div class="pt-2 flex gap-2">
           <button type="button" onclick="document.getElementById(&quot;writeModal&quot;).classList.add(&quot;hidden&quot;); document.getElementById(&quot;writeModal&quot;).classList.remove(&quot;flex&quot;);" class="flex-1 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition">취소</button>
-          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-md shadow-pink-200 transition">마음 전달하기</button>
+          <button type="submit"
+            onclick="(function(){const box=document.getElementById('postSubmitMessage');if(box){box.textContent='등록 버튼 클릭은 확인됐습니다. 입력값을 확인하고 있습니다.';box.classList.remove('hidden');box.style.background='rgba(254,243,199,.95)';box.style.color='#92400e';}})()"
+            class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-sm font-bold shadow-md shadow-pink-200 transition">마음 전달하기</button>
         </div>
       </form>
     </div>
@@ -790,8 +792,10 @@
       const messageBox = document.getElementById('postSubmitMessage');
 
       if (messageBox) {
-        messageBox.textContent = '';
-        messageBox.classList.add('hidden');
+        messageBox.textContent = '등록 요청을 시작했습니다. 잠시만 기다려 주세요.';
+        messageBox.classList.remove('hidden');
+        messageBox.style.background = 'rgba(220, 252, 231, .92)';
+        messageBox.style.color = '#166534';
       }
       if (!/^[가-힣]{1,2}$/.test(from) || !/^[가-힣]{1,2}$/.test(to)) {
         setPostSubmitMessage('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.', true); return;
