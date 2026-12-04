@@ -160,22 +160,23 @@
       border-radius: 25px !important;
       box-shadow: 0 24px 70px rgba(49, 31, 48, .2) !important;
     }
-    /* 첫 번째 닉네임 입력란 클릭/입력 보정 */
-    #writeModal #fromNickname {
-      position: relative !important;
-      z-index: 5 !important;
-      pointer-events: auto !important;
-      user-select: text !important;
-      -webkit-user-select: text !important;
-    }
-    #writeModal form#confessionForm > .grid > div:first-child {
-      position: relative;
-      z-index: 4;
-    }
-
     #writeModal input, #writeModal textarea, #responseModal input {
       border-radius: 12px !important;
       border-color: #e9e1e7 !important;
+    }
+    #writeModal #fromNickname {
+      display: block !important;
+      position: relative !important;
+      z-index: 20 !important;
+      pointer-events: auto !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      user-select: text !important;
+      -webkit-user-select: text !important;
+    }
+    #writeModal #confessionForm > .grid > div:first-child {
+      position: relative !important;
+      z-index: 10 !important;
     }
     #writeModal button[type="submit"] {
       background: linear-gradient(110deg, #c66f98, #a77eb8) !important;
@@ -435,11 +436,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
             <label class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="fromNickname" name="fromNickname" required maxlength="2" pattern="[가-힣]{1,2}" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" autocomplete="off" autocapitalize="off" spellcheck="false" style="position:relative; z-index:5; pointer-events:auto; user-select:text; -webkit-user-select:text;" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <input type="text" id="fromNickname" name="fromNickname" required title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="text" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div class="min-w-0">
             <label class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="toNickname" required maxlength="2" pattern="[가-힣]{1,2}" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <input type="text" id="toNickname" name="toNickname" required maxlength="2" title="닉네임은 한글 또는 영문 1~2글자로 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
         </div>
         <div>
@@ -479,8 +480,8 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-600 mb-1">닉네임 <span class="text-rose-500">*</span></label>
-            <input type="text" id="commentNickname" required maxlength="2" pattern="[가-힣]{1,2}"
-              title="한글 한 글자 또는 두 글자만 입력해 주세요."
+            <input type="text" id="commentNickname" name="commentNickname" required maxlength="2"
+              title="닉네임은 한글 또는 영문 1~2글자로 입력해 주세요."
               placeholder="닉네임" class="w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div>
@@ -713,9 +714,20 @@
       });
     }
 
-    function sanitizeNickname(input) {
-      input.value = input.value.replace(/[^가-힣]/g, '').slice(0, 2);
+    function isValidNickname(value) {
+      return /^(?:[가-힣]{1,2}|[a-zA-Z]{1,2})$/.test(value.trim());
     }
+
+    // 한글 입력 조합을 방해하지 않고, 조합이 끝난 뒤 최대 2글자만 허용
+    ['fromNickname', 'toNickname', 'commentNickname'].forEach(id => {
+      const field = document.getElementById(id);
+      if (!field) return;
+      field.addEventListener('input', () => {
+        if (field.value.length > 2 && !field.isComposing) {
+          field.value = Array.from(field.value).slice(0, 2).join('');
+        }
+      });
+    });
 
     async function handleCreatePost(e) {
       e.preventDefault();
@@ -725,8 +737,8 @@
       const password = document.getElementById('postPassword').value;
       const btn = document.getElementById('submitPostBtn');
 
-      if (!/^[가-힣]{1,2}$/.test(from) || !/^[가-힣]{1,2}$/.test(to)) { 
-        showToast('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.'); 
+      if (!isValidNickname(from) || !isValidNickname(to)) { 
+        showToast('닉네임은 한글 또는 영문 1~2글자로 입력해 주세요.'); 
         return; 
       }
       if (!from || !to || !content) return;
@@ -849,7 +861,7 @@
       const btn = document.getElementById('submitCommentBtn');
 
       if (password.length < 4) { showToast('삭제 비밀번호는 4자 이상 입력해 주세요.'); return; }
-      if (!/^[가-힣]{1,2}$/.test(nickname)) { showToast('닉네임은 한글 한 글자 또는 두 글자만 입력해 주세요.'); return; }
+      if (!isValidNickname(nickname)) { showToast('닉네임은 한글 또는 영문 1~2글자로 입력해 주세요.'); return; }
       if (!nickname || !text) return;
 
       const target = postsCache.find(p => p.id === postId);
