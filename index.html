@@ -459,7 +459,6 @@
       caret-color: #985967 !important;
       user-select: text !important;
       -webkit-user-select: text !important;
-      touch-action: manipulation;
     }
     /* 두 닉네임 입력칸은 동일한 크기와 모바일 터치 입력을 사용 */
     #fromNickname, #toNickname {
@@ -471,7 +470,8 @@
       cursor: text !important;
       -webkit-appearance: none;
       appearance: none;
-      touch-action: auto !important;
+      -webkit-user-modify: read-write !important;
+      -webkit-tap-highlight-color: transparent;
     }
     #fromNickname:focus, #toNickname:focus {
       outline: 2px solid rgba(201, 127, 145, .35) !important;
@@ -530,12 +530,12 @@
       <form id="confessionForm" onsubmit="handleCreatePost(event)" class="space-y-4">
         <div class="grid grid-cols-2 gap-3">
           <div class="min-w-0">
-            <label class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="fromNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <label for="fromNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 전하는 사람 <span class="text-rose-500">*</span></label>
+            <input type="text" id="fromNickname" name="fromNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
           <div class="min-w-0">
-            <label class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
-            <input type="text" id="toNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
+            <label for="toNickname" class="block text-xs font-bold text-slate-600 mb-1">마음 받는 사람 <span class="text-rose-500">*</span></label>
+            <input type="text" id="toNickname" name="toNickname" required autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" inputmode="text" enterkeyhint="done" title="한글 한 글자 또는 두 글자만 입력해 주세요." placeholder="닉네임" class="w-full max-w-full px-3 py-1 rounded-xl border border-slate-200 text-sm text-center focus:outline-none focus:border-pink-400" />
           </div>
         </div>
         <div>
@@ -651,6 +651,16 @@
 
   <script>
     const STORAGE_KEY = 'confession_board_posts_v3';
+    const OWNER_KEY_STORAGE = 'dak_confession_owner_key_v1';
+    function getOwnerKey() {
+      let key = localStorage.getItem(OWNER_KEY_STORAGE);
+      if (!key) {
+        key = 'owner-' + (window.crypto && crypto.randomUUID ? crypto.randomUUID() : Date.now() + '-' + Math.random().toString(36).slice(2));
+        localStorage.setItem(OWNER_KEY_STORAGE, key);
+      }
+      return key;
+    }
+    const currentOwnerKey = getOwnerKey();
     let selectedTheme = 'pink';
 
     const THEME_STYLES = {
@@ -842,6 +852,7 @@
       const posts = loadPosts();
       const newPost = {
         id: 'post-' + Date.now(),
+        ownerKey: currentOwnerKey,
         from, to, content, password,
         theme: selectedTheme,
         status: 'pending',
@@ -958,6 +969,10 @@
       const posts = loadPosts();
       const post = posts.find(p => p.id === postId);
       if (!post) return;
+      if (!isAdmin && post.ownerKey !== currentOwnerKey) {
+        showToast('작성한 기기에서만 삭제할 수 있습니다.');
+        return;
+      }
       if (!isAdmin) {
         const entered = prompt('게시글 작성 시 설정한 삭제 비밀번호를 입력해 주세요.');
         if (entered === null) return;
@@ -1070,10 +1085,10 @@
                     <span>From.</span><span>${escapeHTML(post.from)}</span>
                   </span>
                   <div class="flex items-center gap-3">
-                    <button type="button" onclick="deletePost('${post.id}')" class="text-xs font-medium text-rose-500 hover:text-rose-700">본인글 삭제</button>
+                    ${!isAdmin && post.ownerKey === currentOwnerKey ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs font-medium text-rose-500 hover:text-rose-700">삭제</button>` : ''}
+                    ${isAdmin ? `<button type="button" onclick="deletePost('${post.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600">게시물삭제</button>` : ''}
                   </div>
                 </div>
-                ${isAdmin ? `<div class="flex justify-end -mb-1"><button type="button" onclick="deletePost('${post.id}')" class="text-xs font-medium text-slate-400 hover:text-rose-600">게시물삭제</button></div>` : ''}
                 <div class="flex items-center">
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${style.badge}">
                     <span>To.</span><span>${escapeHTML(post.to)}</span>
