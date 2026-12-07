@@ -544,13 +544,13 @@
        ===================================================================== */
     /* 1. 상단 제목 & 부제목: 배경 밝기에 무관하게 선명하도록 반투명 필(Pill) + 고대비 텍스트 */
     header > div > div:first-child {
-      background: rgba(255, 250, 248, 0.84) !important;
-      backdrop-filter: blur(10px) !important;
-      -webkit-backdrop-filter: blur(10px) !important;
-      border: 1px solid rgba(255, 255, 255, 0.92) !important;
-      border-radius: 24px !important;
-      padding: 14px 24px !important;
-      box-shadow: 0 8px 24px rgba(61, 31, 40, 0.12) !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
     }
     header h1 {
       color: #4a1525 !important;
@@ -574,7 +574,7 @@
 
     /* 2. 게시글 카드: 반투명 유리 대신 불투명도를 높인 고가독성 카드 표면 */
     #postList article {
-      background-color: rgba(255, 252, 250, 0.92) !important;
+      background-color: rgba(255, 252, 250, 0.30) !important;
       border-color: rgba(202, 157, 151, 0.55) !important;
       box-shadow: 0 12px 30px rgba(45, 25, 32, 0.14), 0 2px 8px rgba(45, 25, 32, 0.08) !important;
       backdrop-filter: blur(12px) !important;
@@ -664,7 +664,7 @@
       <div class="flex flex-col items-center justify-center gap-1.5 w-full">
         <p class="text-sm sm:text-base font-normal tracking-wider text-slate-600">4050 김포/인천 싱글모임</p>
         <h1 class="text-3xl sm:text-4xl font-normal text-slate-800 tracking-wide leading-tight">DaKKa 고백게시판</h1>
-        <p class="text-xs sm:text-base font-normal tracking-wide text-slate-700 mt-4 whitespace-nowrap">속앓이 이제 그만!! 마음을 전하고 답장을 받아보세요~♥</p>
+        <p class="text-xs sm:text-base font-normal tracking-wide text-slate-700 mt-3 leading-relaxed">속앓이 이제 그만!!<br>마음을 전하고 답장을 받아보세요~♥</p>
       </div>
       <button onclick="openWriteModal()" class="w-40 max-w-full justify-center px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-600 hover:to-rose-600 shadow-md shadow-pink-200 transition flex items-center gap-1.5">
         <span class="text-base">♥</span><span>마음 전달하기</span>
