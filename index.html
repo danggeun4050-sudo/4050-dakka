@@ -1324,8 +1324,8 @@
         const commentsHTML = comments.map(c => `
           <div class="bg-white/85 rounded-xl px-3 py-2 text-xs border border-slate-100">
             <div class="flex items-center justify-between mb-0.5">
-              <span class="font-bold text-pink-600">${escapeHTML(c.nickname)}</span>
-              ${(isAdmin || isOwnItem('comments', c.id)) ? `<div class="flex items-center gap-2"><button type="button" onclick="editComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-pink-600 underline underline-offset-2">수정</button><button type="button" onclick="deleteComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 underline underline-offset-2">삭제</button></div>` : ''}
+              <span class="font-bold text-pink-600">작성자 · ${escapeHTML(c.nickname || '익명')}</span>
+              <div class="flex items-center gap-2"><button type="button" onclick="editComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-pink-600 underline underline-offset-2">수정</button><button type="button" onclick="deleteComment('${post.id}', '${c.id}')" class="text-[11px] text-slate-400 hover:text-rose-600 underline underline-offset-2">삭제</button></div>
             </div>
             <p class="text-slate-600 break-words">${escapeHTML(c.text)}</p>
           </div>`).join('');
@@ -1336,14 +1336,14 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-white/90 text-slate-700 border border-slate-200/80">
-                    <span>From.</span><span>${escapeHTML(post.from)}</span>
+                    <span>작성자</span><span>${escapeHTML(post.from || '익명')}</span>
                   </span>
                   <span class="text-slate-300 text-xs">—</span>
                   <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold ${style.badge}">
                     <span>To.</span><span>${escapeHTML(post.to)}</span>
                   </span>
                 </div>
-                ${(isAdmin || isOwnItem('posts', post.id)) ? `<div class="flex items-center gap-2"><button type="button" onclick="editPost('${post.id}')" class="text-xs text-slate-400 hover:text-pink-600 underline underline-offset-2">수정</button><button type="button" onclick="deletePost('${post.id}')" class="text-xs text-slate-400 hover:text-rose-600 underline underline-offset-2">삭제</button></div>` : ''}
+                <div class="flex items-center gap-2"><button type="button" onclick="editPost('${post.id}')" class="text-xs text-slate-500 hover:text-pink-600 underline underline-offset-2">수정</button><button type="button" onclick="deletePost('${post.id}')" class="text-xs text-slate-500 hover:text-rose-600 underline underline-offset-2">삭제</button></div>
               </div>
 
               <p class="font-letter text-slate-800 text-base leading-relaxed whitespace-pre-line break-words my-3 min-h-[68px]">${escapeHTML(post.content)}</p>
